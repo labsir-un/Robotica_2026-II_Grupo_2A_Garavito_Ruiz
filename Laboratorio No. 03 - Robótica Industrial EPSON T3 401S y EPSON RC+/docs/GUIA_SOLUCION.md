@@ -161,12 +161,3 @@ Qué observar: la huella del TCP (curva en `Go`, recta en `Move`), el radio del 
 | El huevo no se suelta | Vacío remanente | Aumentar `ESPERA` o añadir válvula de soplado |
 | El robot choca un huevo | Z de toque muy alta (el huevo cargado roza al otro) | Bajar la Z de P0–P2 y repetir en seco |
 | Motores no encienden | Paro o resguardo activo | Liberar, `Reset`, `Motor On` |
-
-## 8. Preguntas probables de sustentación
-
-1. **¿Por qué `Jump` y no `Go`?** `Go` interpola en articulaciones y podría arrastrar el otro huevo; `Jump` sube, desplaza y baja.
-2. **¿Por qué `Move` para el último tramo?** Garantiza trayectoria vertical recta dentro del alveolo.
-3. **¿Qué hace `Pallet`?** Calcula las 30 posiciones por interpolación desde 3 (o 4) puntos, compensando rotación e inclinación de la cubeta.
-4. **¿Qué pasa si el destino está ocupado?** Nunca ocurre: el script que genera las llamadas comprueba antes que cada salto sea de caballo y que ningún huevo caiga sobre el otro.
-5. **¿Cuántos GDL necesita la tarea?** Tres de posición; el giro U no es necesario para un objeto casi simétrico respecto a la vertical.
-6. **¿Dónde está la singularidad del T3?** En θ2 = 0 (brazo estirado): det J = L1·L2·sin θ2.
