@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="300" rx="18" fill="#14213d"/>
+<rect x="830" y="38" width="52" height="45" fill="#a67c52"/>
+<rect x="882" y="38" width="52" height="45" fill="#e9d8b4"/>
+<rect x="934" y="38" width="52" height="45" fill="#a67c52"/>
+<rect x="986" y="38" width="52" height="45" fill="#e9d8b4"/>
+<rect x="1038" y="38" width="52" height="45" fill="#a67c52"/>
+<rect x="1090" y="38" width="52" height="45" fill="#e9d8b4"/>
+<rect x="830" y="83" width="52" height="45" fill="#e9d8b4"/>
+<rect x="882" y="83" width="52" height="45" fill="#a67c52"/>
+<rect x="934" y="83" width="52" height="45" fill="#e9d8b4"/>
+<rect x="986" y="83" width="52" height="45" fill="#a67c52"/>
+<rect x="1038" y="83" width="52" height="45" fill="#e9d8b4"/>
+<rect x="1090" y="83" width="52" height="45" fill="#a67c52"/>
+<rect x="830" y="128" width="52" height="45" fill="#a67c52"/>
+<rect x="882" y="128" width="52" height="45" fill="#e9d8b4"/>
+<rect x="934" y="128" width="52" height="45" fill="#a67c52"/>
+<rect x="986" y="128" width="52" height="45" fill="#e9d8b4"/>
+<rect x="1038" y="128" width="52" height="45" fill="#a67c52"/>
+<rect x="1090" y="128" width="52" height="45" fill="#e9d8b4"/>
+<rect x="830" y="173" width="52" height="45" fill="#e9d8b4"/>
+<rect x="882" y="173" width="52" height="45" fill="#a67c52"/>
+<rect x="934" y="173" width="52" height="45" fill="#e9d8b4"/>
+<rect x="986" y="173" width="52" height="45" fill="#a67c52"/>
+<rect x="1038" y="173" width="52" height="45" fill="#e9d8b4"/>
+<rect x="1090" y="173" width="52" height="45" fill="#a67c52"/>
+<rect x="830" y="218" width="52" height="45" fill="#a67c52"/>
+<rect x="882" y="218" width="52" height="45" fill="#e9d8b4"/>
+<rect x="934" y="218" width="52" height="45" fill="#a67c52"/>
+<rect x="986" y="218" width="52" height="45" fill="#e9d8b4"/>
+<rect x="1038" y="218" width="52" height="45" fill="#a67c52"/>
+<rect x="1090" y="218" width="52" height="45" fill="#e9d8b4"/>
+<polyline points="856.0,240.5 960.0,195.5 1064.0,240.5 1116.0,150.5 1064.0,60.5" fill="none" stroke="#fca311" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="round"/>
+<ellipse cx="856.0" cy="240.5" rx="13" ry="17" fill="#fff6e5" stroke="#fca311" stroke-width="4"/>
+<polyline points="1116.0,60.5 1064.0,150.5 1116.0,240.5 1012.0,195.5 1064.0,105.5" fill="none" stroke="#4cc9f0" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="round"/>
+<ellipse cx="1116.0" cy="60.5" rx="13" ry="17" fill="#fff6e5" stroke="#4cc9f0" stroke-width="4"/>
+<text x="55" y="92" fill="#fca311" font-size="24" letter-spacing="5">LABORATORIO 3 · ROBÓTICA 2026-II</text>
+<text x="52" y="162" fill="#ffffff" font-size="60" font-weight="800">Operación Caballo ♞</text>
+<text x="55" y="208" fill="#e5e5e5" font-size="23">EPSON T3-401S · EPSON RC+ 7.0 · SPEL+ · gripper de vacío</text>
+<text x="55" y="252" fill="#9fb3d9" font-size="20">David Felipe Ruiz Reyes · Marbel Alexandra Garavito Cordero</text>
+</svg>

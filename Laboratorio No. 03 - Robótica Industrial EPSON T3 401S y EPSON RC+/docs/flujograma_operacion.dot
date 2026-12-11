@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.4, dpi=150, fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  ini [shape=oval, label="Inicio", fillcolor="#d7f0dd", color="#26734d"];
+  s1 [label="Conectar el PC al T3-401S por USB\nAbrir RC+ 7.0 y Robot Manager (F6)"];
+  s2 [label="Verificar paro de emergencia y área despejada\nMotor On · Power Low"];
+  s3 [label="Ubicar la cubeta dentro del alcance del robot\n(desplazada unos 70 mm en Y respecto a la referencia)"];
+  s4 [label="Enseñar P0, P1 y P2 con Jog (sin girar U)\nZ de toque = −135 mm · misma mano (Lefty)"];
+  s5 [label="Guardar los puntos (robot1.pts)"];
+  s6 [label="Compilar (Ctrl+B) y simular en RC+"];
+  q1 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿La rutina termina\nsin errores?"];
+  s7 [label="Ejecutar en el robot, en vacío (sin huevos)"];
+  q2 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿Alcanza todas\nlas celdas?"];
+  s8 [label="Ejecutar con los dos huevos\nhuevo 1 en celda 1 · huevo 2 en celda 30"];
+  s9 [label="Grabar el video con la intro de LabSIR"];
+  fin [shape=oval, label="Fin", fillcolor="#d7f0dd", color="#26734d"];
+  fix [label="Corregir puntos (P0, P1, P2, Z)\no la posición de la cubeta", fillcolor="#fde2e2", color="#c01c28"];
+  ini -> s1 -> s2 -> s3 -> s4 -> s5 -> s6 -> q1;
+  q1 -> s7 [xlabel="Sí "];
+  q1 -> fix [xlabel="No "];
+  s7 -> q2;
+  q2 -> s8 [xlabel="Sí "];
+  q2 -> fix [xlabel="No "];
+  fix -> s4;
+  s8 -> s9 -> fin;
+}

@@ -1,0 +1,22 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.4, dpi=150, fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  ini [shape=oval, label="python3 scripts/generar_lab3.py", fillcolor="#d7f0dd", color="#26734d"];
+  g1 [label="Grafo de movimientos de caballo\n_VECINOS: celdas 1 a 30, tablero de 6 columnas × 5 filas"];
+  g2 [label="planes(): camino hamiltoniano abierto\nde la celda 1 a la 30 (hamiltoniano)"];
+  g3 [label="planes(): ciclo hamiltoniano cerrado\ndesde la celda 1"];
+  g4 [label="Modo 1: partir el camino abierto en dos mitades\nhuevo 1 = primera mitad · huevo 2 = segunda mitad invertida\nModo 2: huevo 1 parte del ciclo en el índice 0\nhuevo 2 en el índice de la celda 30 (13)"];
+  g5 [label="simular(modo): para cada paso k y cada huevo\ncalcula la celda de destino"];
+  q  [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿Es salto de caballo\ny no choca con el otro huevo?"];
+  err [label="AssertionError: se detiene", fillcolor="#fde2e2", color="#c01c28"];
+  g6 [label="Lista de movimientos (huevo, origen, destino)\nconjuntos de celdas visitadas por huevo"];
+  o1 [label="escribir_spel()\ncode/Main.prg (modo 2)\ncode/alternativa/Main_modo1.prg"];
+  o2 [label="escribir_secuencia()\ndocs/SECUENCIA_MOVIMIENTOS.md\ntabla_alcance(): J1 y J2 de cada celda"];
+  o3 [label="figuras() y figuras_huevos()\nimg/rutas_caballo.png · plano_planta.png\nimg/recorrido_*.png"];
+  fin [shape=oval, label="Fin: imprime movimientos y cobertura", fillcolor="#d7f0dd", color="#26734d"];
+  ini -> g1 -> g2 -> g3 -> g4 -> g5 -> q;
+  q -> err [xlabel="No "];
+  q -> g6 [xlabel="Sí "];
+  g6 -> o1 -> o2 -> o3 -> fin;
+}

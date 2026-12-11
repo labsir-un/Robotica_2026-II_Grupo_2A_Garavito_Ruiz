@@ -1,0 +1,28 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.4, dpi=150, fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  ini [shape=oval, label="hamiltoniano(inicio, fin, cerrado)\nruta = [inicio]", fillcolor="#d7f0dd", color="#26734d"];
+  q1 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿ruta tiene\nlas 30 celdas?"];
+  q2 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿Cumple el cierre?\ncerrado: última celda vecina de inicio\nabierto: última celda = fin"];
+  ok [label="Devuelve la ruta", fillcolor="#d7f0dd", color="#26734d"];
+  c1 [label="Candidatos = vecinos de la última celda\nque no están en la ruta"];
+  c2 [label="Ordenar por Warnsdorff:\nprimero la celda con menos salidas libres"];
+  q3 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿Quedan\ncandidatos?"];
+  c3 [label="Tomar el siguiente candidato v\nruta.append(v) y llamar de nuevo a dfs()"];
+  q4 [shape=diamond, style=filled, fillcolor="#fff3cd", color="#d98200", label="¿La llamada\nllegó a una solución?"];
+  bk [label="Retroceder: ruta.pop()\nprobar otro candidato", fillcolor="#fde2e2", color="#c01c28"];
+  nf [label="Sin solución en esta rama:\nvolver al nivel anterior", fillcolor="#fde2e2", color="#c01c28"];
+  ini -> q1;
+  q1 -> q2 [xlabel="Sí "];
+  q1 -> c1 [xlabel="No "];
+  q2 -> ok [xlabel="Sí "];
+  q2 -> nf [xlabel="No "];
+  c1 -> c2 -> q3;
+  q3 -> c3 [xlabel="Sí "];
+  q3 -> nf [xlabel="No "];
+  c3 -> q4;
+  q4 -> ok [xlabel="Sí "];
+  q4 -> bk [xlabel="No "];
+  bk -> q3;
+}

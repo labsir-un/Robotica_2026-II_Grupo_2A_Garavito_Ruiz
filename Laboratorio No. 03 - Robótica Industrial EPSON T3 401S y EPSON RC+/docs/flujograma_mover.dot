@@ -1,0 +1,22 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.4, dpi=150, fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  ini  [shape=oval, label="Mover(desde, hasta)", fillcolor="#d7f0dd", color="#26734d"];
+  a1 [label="Jump sobre la celda de origen\nJump Pallet(1, desde) +Z(ALTO)"];
+  a2 [label="Bajar en línea recta hasta el huevo\nMove Pallet(1, desde)"];
+  a3 [label="Activar el vacío\nOn 9", fillcolor="#fdebd0", color="#d98200"];
+  a4 [label="Esperar a que se forme el vacío\nWait ESPERA", fillcolor="#eeeeee", color="#777777"];
+  a5 [label="Subir con el huevo sujeto\nMove Pallet(1, desde) +Z(ALTO)"];
+  b1 [label="Jump sobre la celda de destino\nJump Pallet(1, hasta) +Z(ALTO)"];
+  b2 [label="Bajar en línea recta hasta la celda\nMove Pallet(1, hasta)"];
+  b3 [label="Soltar el huevo\nOff 9", fillcolor="#fdebd0", color="#d98200"];
+  b4 [label="Esperar a que se rompa el vacío\nWait ESPERA", fillcolor="#eeeeee", color="#777777"];
+  b5 [label="Subir sin el huevo\nMove Pallet(1, hasta) +Z(ALTO)"];
+  fin  [shape=oval, label="Fin: regresa a main", fillcolor="#d7f0dd", color="#26734d"];
+  subgraph cluster_a { label="Recoger el huevo"; style="rounded"; color="#888888"; fontsize=11; ini; a1; a2; a3; a4; a5; }
+  subgraph cluster_b { label="Dejar el huevo"; style="rounded"; color="#888888"; fontsize=11; b1; b2; b3; b4; b5; fin; }
+  ini -> a1 -> a2 -> a3 -> a4 -> a5;
+  b1 -> b2 -> b3 -> b4 -> b5 -> fin;
+  a5 -> b1 [constraint=false];
+}

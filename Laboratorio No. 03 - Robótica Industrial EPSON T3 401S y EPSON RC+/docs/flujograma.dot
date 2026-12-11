@@ -1,0 +1,19 @@
+digraph G {
+  graph [rankdir=TB, splines=ortho, nodesep=0.5, ranksep=0.35, dpi=150, fontname="DejaVu Sans"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  ini   [shape=oval, label="Inicio", fillcolor="#d7f0dd"];
+  init  [label="Motor On · Power Low · Speed 20\nVentosa Off (bit 9)\nPallet 1 con P0, P1, P2 (6 x 5)"];
+  home1 [label="Home"];
+  call  [label="Mover(desde, hasta)\nhuevo 1 y huevo 2 alternados\n(58 veces: cada huevo recorre las 30 celdas)"];
+  pick  [label="Jump sobre la celda desde · Move abajo\nOn 9 · Wait ESPERA · Move arriba"];
+  place [label="Jump sobre la celda hasta · Move abajo\nOff 9 · Wait ESPERA · Move arriba"];
+  q     [shape=diamond, style=filled, label="¿Faltan\nmovimientos?"];
+  home2 [label="Home"];
+  end   [shape=oval, label="Fin", fillcolor="#d7f0dd"];
+  ini -> init -> home1 -> call -> pick -> place -> q;
+  q -> call [xlabel="Sí "];
+  q -> home2 [xlabel="No "];
+  home2 -> end;
+  {rank=same; q; call}
+}

@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=LR, nodesep=0.35, ranksep=0.55, dpi=150, fontname="DejaVu Sans", compound=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1a5fb4", fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+  subgraph cluster_pc { label="PC"; style="rounded"; color="#888888"; fontsize=11;
+    rc  [label="EPSON RC+ 7.0\nMain.prg · robot1.pts"]; }
+  subgraph cluster_ctrl { label="Controlador integrado del T3-401S"; style="rounded"; color="#888888"; fontsize=11;
+    spel [label="Intérprete SPEL+"];
+    plan [label="Planificador\nperfil de velocidad\ne interpolación"];
+    ik   [label="Cinemática inversa"];
+    io   [label="Salida digital 9\n(PhotoMOS)", fillcolor="#fdebd0", color="#d98200"];
+    spel -> plan -> ik; spel -> io [label="On 9 / Off 9"]; }
+  subgraph cluster_robot { label="Manipulador SCARA"; style="rounded"; color="#888888"; fontsize=11;
+    servo [label="Servos J1, J2, J3, J4\ncon encoder"];
+    arm   [label="Brazo + eje Z"]; servo -> arm; }
+  subgraph cluster_gr { label="Gripper de vacío"; style="rounded"; color="#888888"; fontsize=11;
+    air [label="Aire comprimido\nFRL 0,4–0,5 MPa", fillcolor="#e3eefb"];
+    val [label="Válvula 3/2\n24 V DC", fillcolor="#fdebd0", color="#d98200"];
+    ven [label="Eyector Venturi", fillcolor="#e3eefb"];
+    cup [label="Ventosa ø20 mm", fillcolor="#e3eefb"];
+    egg [label="Huevo", shape=ellipse, fillcolor="#f3dfc1", color="#8a6d46"];
+    air -> val -> ven -> cup -> egg; }
+  rc -> spel [label="USB / Ethernet"];
+  ik -> servo [dir=both, label="consignas /\nencoders"];
+  io -> val [label="señal 24 V", color="#c01c28", fontcolor="#c01c28"];
+  arm -> cup [label="posiciona", style=dashed];
+}
