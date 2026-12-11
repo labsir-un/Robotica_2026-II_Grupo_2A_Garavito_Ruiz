@@ -20,7 +20,7 @@ La explicación detallada del procedimiento está en la [guía de solución](doc
 8. [Gripper de vacío](#8-gripper-de-vacío)
 9. [Recorrido de caballo](#9-recorrido-de-caballo)
 10. [Código Python: generación y verificación de rutas](#10-código-python-generación-y-verificación-de-rutas)
-11. [Videos y evidencias](#11-videos-y-evidencias)
+11. [Videos y evidencias](#11-video)
 
 ---
 
@@ -563,21 +563,9 @@ El plano de planta y la tabla de alcance usan coordenadas de referencia de la cu
 
 `scripts/esquema_ventosa.py` dibuja el esquema neumático y eléctrico del gripper (`img/esquema_ventosa.png`) con `matplotlib`: cajas para los componentes y líneas de color para el aire (azul), el vacío (morado) y la señal eléctrica (rojo).
 
-## 11. Videos y evidencias
+## 11. Video
 
-Todos los videos comienzan con la introducción oficial de LabSIR ([video de la intro](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing)).
 
-**Video de evidencia en YouTube**
-
-<p align="center"><a href="ENLACE_YOUTUBE"><img src="img/video_youtube.png" alt="Video de evidencia del laboratorio 3" width="70%"></a></p>
-
-Enlace: ENLACE_YOUTUBE
-
-| Evidencia | Enlace |
-|---|---|
-| Simulación en RC+ 7.0 (trayectoria completa) | |
-| Ejecución física en el T3-401S | |
-| Gripper levantando un huevo | |
 
 ## Estructura del repositorio
 
