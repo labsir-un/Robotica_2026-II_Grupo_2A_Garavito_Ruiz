@@ -565,7 +565,7 @@ El plano de planta y la tabla de alcance usan coordenadas de referencia de la cu
 
 ## 11. Video
 
-
+[![Video de la práctica](https://img.youtube.com/vi//PVf9rhFM7hI/hqdefault.jpg)](https://youtu.be//PVf9rhFM7hI)
 
 ## Estructura del repositorio
 
