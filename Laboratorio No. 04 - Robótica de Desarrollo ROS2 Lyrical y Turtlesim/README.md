@@ -9,9 +9,9 @@
 
 **Entorno:** Ubuntu 26.04 LTS (máquina virtual en VirtualBox) · ROS 2 Lyrical Luth · Python 3 + `rclpy`
 
-📹 **Video explicativo:** _[agregar enlace del video aquí]_
+📹 **Video explicativo:** 
 
----
+[![Video de la práctica](https://img.youtube.com/vi/GbGDf1CDEUI/hqdefault.jpg)](https://youtu.be/GbGDf1CDEUI)
 
 ## Tabla de contenidos
 1. [Descripción general](#1-descripción-general)
