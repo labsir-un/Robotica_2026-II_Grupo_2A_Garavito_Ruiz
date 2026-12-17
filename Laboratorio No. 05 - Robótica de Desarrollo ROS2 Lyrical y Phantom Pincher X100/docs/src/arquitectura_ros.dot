@@ -1,0 +1,19 @@
+digraph G {graph [fontname="Helvetica", rankdir=LR, nodesep=0.35, ranksep=0.4, bgcolor="white"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#3a5a8c"];
+edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  lab5 [label="lab5 (pincher_lab5)\nactividades 4-15", fillcolor="#fde9d9"];
+  ctrl [label="pincher_controller\n(pincher_control)"];
+  gui [label="pincher_gui\n(opcional)"];
+  rsp [label="robot_state_publisher\n+ RViz"];
+  usb [label="USB2Dynamixel\n/dev/ttyUSB0", shape=box3d, fillcolor="#e7e7e7"];
+  srv [label="Servos DYNAMIXEL\nID 1 a 5", shape=box3d, fillcolor="#e7e7e7"];
+  lab5 -> ctrl [label="/pincher/command\n(JointState, rad)"];
+  lab5 -> ctrl [label="/pincher/profile_velocity", style=dashed];
+  lab5 -> ctrl [label="/pincher/home\n/pincher/software_stop\n/pincher/torque_enable", style=dashed];
+  ctrl -> lab5 [label="/joint_states"];
+  gui -> ctrl [style=dotted];
+  ctrl -> rsp [label="/joint_states"];
+  ctrl -> usb [label="DynamixelSDK"];
+  usb -> srv [dir=both];
+}

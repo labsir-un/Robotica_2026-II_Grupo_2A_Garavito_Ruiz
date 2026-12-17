@@ -1,0 +1,19 @@
+digraph G {graph [fontname="Helvetica", rankdir=TB, nodesep=0.35, ranksep=0.4, bgcolor="white"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#3a5a8c"];
+edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  ini [label="Figura, tamaño, centro y altura", shape=ellipse, fillcolor="#dff0d8"];
+  tr [label="Trazos en el plano (u, v)\ntriángulo, cuadrado, círculo, iniciales"];
+  den [label="Subdividir cada tramo\nen pasos de 2 mm"];
+  ik [label="Cinemática inversa por punto\n(x, y, z, θ fijo, codo arriba)"];
+  alc [label="¿Alcanzable?", shape=diamond, fillcolor="#fff6d6"];
+  err [label="Error: punto inalcanzable", fillcolor="#f8d7da", color="#a94442"];
+  lim [label="Verificar límites y velocidades\n(se alarga el tiempo si hace falta)"];
+  ej [label="Ejecutar: levantar, ir al inicio,\nbajar, trazar, levantar"];
+  pub [label="Publicar el trazo en /lab5/trazo\n(RViz)"];
+  fin [label="Volver a pose segura", shape=ellipse, fillcolor="#dff0d8"];
+  ini -> tr -> den -> ik -> alc;
+  alc -> err [label="no"];
+  alc -> lim [label="sí"];
+  lim -> pub -> ej -> fin;
+}

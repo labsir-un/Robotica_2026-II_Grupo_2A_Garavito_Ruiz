@@ -1,0 +1,25 @@
+digraph G {graph [fontname="Helvetica", rankdir=TB, nodesep=0.35, ranksep=0.4, bgcolor="white"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#3a5a8c"];
+edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  ini [label="Trayectoria q(t) deseada", shape=ellipse, fillcolor="#dff0d8"];
+  chk [label="Verificar toda la trayectoria:\nlímites articulares, altura mínima\nde codo/muñeca/TCP, velocidad máxima", shape=box];
+  ok [label="¿Segura?", shape=diamond, fillcolor="#fff6d6"];
+  blk [label="Bloqueo: mensaje con la\narticulación o muestra que falla", fillcolor="#f8d7da", color="#a94442"];
+  lej [label="¿Robot lejos del punto inicial?", shape=diamond, fillcolor="#fff6d6"];
+  acc [label="Acercamiento quíntico\na velocidad reducida"];
+  lazo [label="Cada 20 ms:\nenviar q + offset a /pincher/command\nleer /joint_states, registrar"];
+  ctrlc [label="¿Ctrl+C?", shape=diamond, fillcolor="#fff6d6"];
+  hold [label="Mantener la posición actual", fillcolor="#f8d7da", color="#a94442"];
+  fin [label="Guardar CSV y gráficas", shape=ellipse, fillcolor="#dff0d8"];
+  ini -> chk -> ok;
+  ok -> blk [label="no"];
+  ok -> lej [label="sí"];
+  lej -> acc [label="sí"];
+  lej -> lazo [label="no"];
+  acc -> lazo;
+  lazo -> ctrlc;
+  ctrlc -> hold [label="sí"];
+  ctrlc -> lazo [label="no, hay más muestras"];
+  ctrlc -> fin [label="no, terminó"];
+}

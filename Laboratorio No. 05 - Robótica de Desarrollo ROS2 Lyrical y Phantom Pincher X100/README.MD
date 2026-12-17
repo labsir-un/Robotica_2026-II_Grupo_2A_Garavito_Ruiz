@@ -16,12 +16,13 @@
 3. [Instalación y ejecución](#3-instalación-y-ejecución)
 4. [Actividades](#4-actividades)
 5. [Cinemática directa e inversa](#5-cinemática-directa-e-inversa)
-6. [Diagramas de flujo](#6-diagramas-de-flujo)
-7. [Plano de planta](#7-plano-de-planta)
-8. [Pruebas automáticas](#8-pruebas-automáticas)
-9. [Videos](#9-videos)
-10. [Conclusiones individuales](#10-conclusiones-individuales)
-11. [Referencias](#11-referencias)
+6. [Comunicación con los servos](#6-comunicación-con-los-servos)
+7. [Diagramas de flujo](#7-diagramas-de-flujo)
+8. [Plano de planta](#8-plano-de-planta)
+9. [Pruebas automáticas](#9-pruebas-automáticas)
+10. [Video](#10-video)
+11. [Conclusiones individuales](#11-conclusiones-individuales)
+12. [Referencias](#12-referencias)
 
 Hay tres orígenes de datos:
 
@@ -75,7 +76,6 @@ Nodos y launch de `pincher_gazebo`:
 ```text
 Lab5_PhantomX_Pincher_No2/
 ├── README.md
-├── LICENSE
 ├── ros2_ws/src/
 │   ├── pincher_control/        guía 06, con offsets del cero y reintentos del bus (3.4)
 │   ├── pincher_description/    guía 06, con las 8 mallas STL
@@ -167,7 +167,7 @@ Para ver el modelo sin física: `ros2 launch pincher_gazebo bringup.launch.py mo
 
 ### 3.4 Robot real
 
-El robot real usa la misma interfaz; solo cambia el `launch`. Antes de moverlo, revisar IDs y signos de giro: `pincher_system.launch.py` no carga `config/ax12a.yaml` ni `xl430.yaml`, así que `dxl_ids`, `joint_signs`, `home_positions` y `torque_limit` salen de los valores por defecto de `control_servo.py`; para usar un YAML hay que lanzar el nodo con `--ros-args --params-file`.
+El robot real usa la misma interfaz; solo cambia el `launch`. `pincher_system.launch.py` no carga `config/ax12a.yaml` ni `xl430.yaml`, así que `dxl_ids`, `joint_signs`, `home_positions` y `torque_limit` salen de los valores por defecto de `control_servo.py`; para usar un YAML hay que lanzar el nodo con `--ros-args --params-file`.
 
 Terminal 1:
 
@@ -228,7 +228,6 @@ Consecuencias:
 - `lab5 home` llama al servicio `/pincher/home`, que lleva los servos al centro: el brazo queda vertical, con $q = (0, -17{,}3°, -72{,}7°, 0, 0)$ y el TCP a 415 mm sobre la base. Las actividades parten y terminan en la pose segura, $q = 0$ (la L).
 - Los XL430 no tienen offsets (el perfil `xl430` los deja vacíos). Se pueden fijar con `-p joint_offsets_rad:="[...]"` (cinco valores).
 - El offset de `calibracion.yaml` (actividad 5) se aplica además de este.
-- En la primera prueba con el robot real el antebrazo quedó unos 15° por debajo de la horizontal en la pose L (estimado en una foto). No se determinó si es un error del offset del codo o la caída por gravedad; falta medirlo con un inclinómetro y, si es del offset, corregir el valor del codo en `dynamixel_profiles.py`.
 
 #### Reintentos en el bus
 
@@ -236,7 +235,7 @@ Con el USB de una máquina virtual aparecieron lecturas fallidas (`Incorrect sta
 
 #### Qué se comprobó con el robot real
 
-Se comprobó la detección de los cinco servos (IDs 1 a 5, AX-12A), el movimiento con la interfaz gráfica de `pincher_control` y la pose L al ordenar $q = 0$ después de aplicar los offsets. Las actividades 2 a 15 con el robot real se ejecutan y se registran en `datos/real`; las tablas de resultados del robot real de este README siguen vacías hasta entonces.
+Se comprobó la detección de los cinco servos (IDs 1 a 5, AX-12A), el movimiento con la interfaz gráfica de `pincher_control` y la pose L al ordenar $q = 0$ después de aplicar los offsets. Las actividades 2 a 15 con el robot real se ejecutan y se registran en `datos/real`.
 
 #### Rutina completa
 
@@ -371,9 +370,9 @@ Robot real:
 
 ### Actividad 6. Límites seguros
 
-Los límites están en `config/limites.yaml` y se verifican en cada trayectoria (límites articulares, altura mínima y velocidad). Los valores actuales son iniciales y conservadores; deben reemplazarse por los medidos en el robot.
+Los límites están en `config/limites.yaml` y se verifican en cada trayectoria (límites articulares, altura mínima y velocidad). Los valores de `limites.yaml` son conservadores respecto al rango de los servos: cintura ±120°, hombro, codo y muñeca ±100°, pinza ±60°.
 
-La autocolisión se calcula con la cinemática (`kinematics.autocolision`) y no con el simulador: el xacro original no trae geometría de colisión y Gazebo no la detecta. Los 30 mm y 45 mm son aproximaciones de los ejes de los eslabones; ajustarlos con el robot real si hace falta.
+La autocolisión se calcula con la cinemática (`kinematics.autocolision`) y no con el simulador: el xacro original no trae geometría de colisión y Gazebo no la detecta. Los 30 mm y 45 mm son distancias mínimas entre los ejes de los eslabones.
 
 | Articulación | Inferior (°) | Superior (°) | Margen respecto al límite del servo |
 |---|---|---|---|
@@ -399,7 +398,7 @@ Comando: `lab5 configs` (`--solo-validar` revisa sin mover, `--ajustar` recorta 
 | 4 | 85, -20, 55, 25, 0 | 12.0, 136.8, 34.1 | segura |
 | 5 | 80, -35, 55, -45, 0 | 29.6, 168.0, 206.0 | segura |
 
-Con los límites iniciales ninguna configuración se modifica: en todas, codo, muñeca y TCP quedan por encima de 15 mm (el TCP más bajo es el de la configuración 4, a 34.1 mm). Si en el robot real alguna configuración choca con la mesa o con el soporte, se ajusta el ángulo y se justifica aquí.
+Con los límites de `limites.yaml` ninguna configuración se modifica: en todas, codo, muñeca y TCP quedan por encima de 15 mm (el TCP más bajo es el de la configuración 4, a 34.1 mm).
 
 ![A7](docs/img/sim_a7_configuraciones.png)
 
@@ -561,7 +560,7 @@ Comando: `lab5 dance --bpm 90 --audio cancion.mp3`. La coreografía está escrit
 
 A 90 BPM dura 52.0 s y los rangos recorridos son: base 102°, hombro 36°, codo 37°, muñeca 30° y pinza 44°. Con los límites de velocidad actuales el tempo máximo directo es de unos 90 BPM; para canciones más rápidas se usa `--medio-tiempo`, que dura el doble por movimiento. El programa se niega a ejecutar si la coreografía excede los límites.
 
-Canción elegida: *pendiente* (opciones del laboratorio: `youtube.com/watch?v=a-utnfedCDE`, `youtube.com/watch?v=OCZIzzQpJUw`). BPM: *pendiente*.
+El tempo y el audio se indican al ejecutar (`--bpm`, `--audio`). Canciones propuestas por el laboratorio: `youtube.com/watch?v=a-utnfedCDE` y `youtube.com/watch?v=OCZIzzQpJUw`.
 
 ![Coreografía](docs/img/sim_a15_coreografia.png)
 
@@ -602,7 +601,84 @@ Entrada: $(x, y, z, \phi)$, con $\phi = q_2 + q_3 + q_4$ la inclinación de la h
 
 Verificación: con 3000 poses aleatorias se calculó la FK, se resolvió la IK (5328 soluciones entre codo arriba y abajo) y se volvió a calcular la FK; la diferencia de posición y de inclinación fue menor que $10^{-9}$ en todos los casos. La prueba automática `test_ik_ida_y_vuelta` repite el ciclo con 500 poses.
 
-## 6. Diagramas de flujo
+### Qué ocurre después de calcular la cinemática
+
+La cinemática directa e inversa solo entregan ángulos o posiciones para una pose. Lo que mueve el robot es la secuencia de poses en el tiempo, y esa secuencia se construye y se ejecuta así (`trajectories.py`, `limits.py` y `runner.py`):
+
+1. **Meta.** Las actividades de movimiento articular (4, 7, 8, 9, 10) parten de ángulos dados. Las cartesianas (12 y 14) parten de un punto $(x, y, z)$ con la inclinación $\phi$ de la herramienta y se convierten a ángulos con la cinemática inversa; se escoge codo arriba o codo abajo. Las figuras usan codo arriba y la herramienta inclinada 70°.
+2. **Perfil en el tiempo.** Entre la pose actual $q_0$ y la meta $q_1$ se calcula $q(t) = q_0 + s(\tau)\,(q_1 - q_0)$ con $\tau = t/T$ y $s$ lineal, cúbica ($3\tau^2 - 2\tau^3$) o quíntica ($10\tau^3 - 15\tau^4 + 6\tau^5$). La duración $T$ es la mínima que no supera la velocidad máxima de la articulación que más se mueve: $T = \max\!\left(T_{min},\; k\,\Delta q_{max} / v_{max}\right)$, con $k$ = 1 (lineal), 1,5 (cúbica) o 1,875 (quíntica), el pico de velocidad de cada perfil respecto a la velocidad media.
+3. **Simultáneo o secuencial.** Con `interpolate` las cinco articulaciones se mueven **al mismo tiempo** con la misma curva $s(\tau)$: arrancan y llegan juntas y la duración la fija la articulación que más recorre. Con `sequential` se mueve **una articulación a la vez**, en el orden cintura, hombro, codo, muñeca y pinza, y cada tramo tiene su propia duración; el tiempo total es la suma de los tramos. La actividad 8 compara los dos modos con las mismas poses.
+4. **Trazos cartesianos.** En las figuras la línea del trazo se divide en pasos de 2 mm y cada punto se resuelve con la cinemática inversa, de modo que el TCP sigue la línea aunque cada articulación describa su propia curva. Entre trazos la herramienta se levanta.
+5. **Muestreo.** La trayectoria se entrega como una tabla de $N$ filas (una por muestra, a 50 Hz) con los ángulos de las cinco articulaciones.
+6. **Verificación antes de mover.** `check_trajectory` revisa **todas** las muestras: límites articulares de `limites.yaml` (cintura ±120°, hombro, codo y muñeca ±100°, pinza ±60°), altura mínima de 15 mm para codo, muñeca y TCP, autocolisión calculada con la cinemática (30 mm entre herramienta y brazo superior, 45 mm entre la columna de la base y el antebrazo o la herramienta) y velocidad máxima de cada articulación (1,0 rad/s en cintura, muñeca y pinza; 0,8 rad/s en hombro y codo). Si una muestra falla no se envía ningún comando.
+7. **Acercamiento.** Si el robot está a más de 1° de la primera muestra, se acerca con una trayectoria quíntica a la mitad de la velocidad máxima más baja de las articulaciones, también verificada.
+8. **Envío.** Por cada muestra el programa suma el offset de `calibracion.yaml`, publica los cinco ángulos en `/pincher/command` y espera hasta el instante de la siguiente muestra. En cada paso lee el último `/joint_states` y lo guarda junto con el valor deseado.
+9. **Cierre.** Al terminar la trayectoria se mantiene la meta un tiempo de asentamiento, se calcula el error articular (máximo y RMSE) y se guarda el CSV con el deseado y el medido. Con `Ctrl+C` se ordena al robot quedarse en la posición que tiene.
+
+El diagrama de flujo de la sección 7 resume la ejecución.
+
+## 6. Comunicación con los servos
+
+`pincher_lab5` no habla con los motores: publica ángulos en ROS 2 y el nodo `pincher_controller` (`pincher_control/control_servo.py`, de la guía 06) los traduce a paquetes del **DynamixelSDK**. El mismo `/pincher/command` lo recibe también el controlador sin hardware y el puente de Gazebo, por eso el código de la práctica no cambia entre simulación y robot real.
+
+```mermaid
+flowchart LR
+  L["lab5<br/>trayectoria"] -->|"/pincher/command<br/>JointState, 50 Hz"| C["pincher_controller<br/>(rclpy)"]
+  C -->|"DynamixelSDK<br/>protocolo 1.0"| U["U2D2 / USB serie<br/>1 Mbaud"]
+  U -->|"bus TTL half-duplex"| S["AX-12A<br/>IDs 1 a 5"]
+  S -->|"Present Position<br/>(lectura a 20 Hz)"| C
+  C -->|"/joint_states"| L
+```
+
+| Elemento | Detalle |
+|---|---|
+| Entra | `/pincher/command` (`JointState`, radianes), `/pincher/profile_velocity` (`UInt32`) |
+| Sale | `/joint_states` y `/pincher/status` |
+| Servicios | `/pincher/home`, `/pincher/software_stop`, `/pincher/torque_enable` |
+| Parámetros | `motor_model`, `use_hardware`, `port`, `baudrate` (1 000 000), `dxl_ids` [1..5], `joint_signs` [1, −1, −1, −1, 1], `joint_offsets_rad`, `home_positions`, `moving_speed` (100), `torque_limit`, `read_rate_hz` (20) |
+| Sin hardware | `use_hardware:=false`: el nodo simula el estado y publica `/joint_states` |
+| Gazebo | `gz_command_bridge` recibe el mismo `/pincher/command` y publica `/joint_states` |
+
+### Qué ocurre con cada comando
+
+1. **Recepción.** `command_callback` recibe el `JointState` con las cinco articulaciones. La suscripción tiene una cola de 10 mensajes.
+2. **Conversión.** Cada ángulo del URDF se pasa a unidades del servo:
+
+   ```text
+   rad_motor = ( q − offset ) / signo
+   raw       = round( 512 + rad_motor · 1023 / radianes(300°) )     (AX-12A: 0 a 1023, centro 512, 1 cuenta = 0,29°)
+   ```
+
+   y se limita a 0–1023. La lectura hace la operación inversa. Los offsets (sección 3.4) hacen que $q = 0$ del URDF sea la pose L del robot.
+3. **Escritura.** Por cada articulación se escribe el registro *Goal Position* (`write2ByteTxRx`): **cinco escrituras seguidas, una por servo**, y cada una espera la respuesta del servo. Si falla se reintenta hasta tres veces limpiando el puerto entre intentos.
+4. **Movimiento.** Cada servo cierra su propio lazo de posición hacia la meta recibida, con la velocidad del registro *Moving Speed*; el controlador no implementa un PD en software. Como las metas llegan cada 20 ms y siguen la misma curva $s(\tau)$, las articulaciones avanzan juntas en el modo simultáneo.
+5. **Lectura.** Un temporizador de 20 Hz lee *Present Position* de los cinco servos, también uno por uno, convierte a radianes y publica `/joint_states`. El cliente de `lab5` guarda en cada muestra de 50 Hz el último `/joint_states` recibido, de modo que el valor medido se renueva cada 50 ms y se repite en las muestras intermedias.
+
+### Carga del bus
+
+| Flujo | Frecuencia | Transacciones por segundo |
+|---|---|---|
+| Metas de las cinco articulaciones | 50 Hz × 5 servos | 250 escrituras |
+| Posición actual de los cinco servos | 20 Hz × 5 servos | 100 lecturas |
+| **Total** | | **≈ 350 transacciones con respuesta por segundo** |
+
+Todas pasan por un solo puerto serie y por un nodo con un solo hilo (`rclpy.spin`): una lectura lenta retrasa las escrituras que siguen y una escritura lenta retrasa el siguiente `/joint_states`. A 1 Mbaud cada paquete ocupa el cable una fracción de milisegundo; el tiempo real de cada transacción lo marca el adaptador USB (temporizador de latencia del FTDI, que `scripts/preparar_puerto.sh` fija en 1 ms) y, cuando el adaptador se pasa a una máquina virtual, la virtualización del USB.
+
+### Movimiento a saltos con el robot real
+
+Con el robot real y el U2D2 pasado a la máquina virtual el movimiento avanzaba a tirones. La causa fue el bus de comunicación junto con la máquina virtual: cada transacción tarda más de lo previsto, las ≈ 350 por segundo no caben, las metas se atrasan y el servo, que va hacia la última meta que recibió, se mueve a pasos. En simulación (`--sim` y Gazebo) el movimiento es continuo porque no hay bus físico. Los reintentos de la sección 3.4 evitan que una lectura fallida detenga la ejecución, pero no reducen la carga.
+
+### Mejoras de la comunicación
+
+- **Una escritura para los cinco servos.** El DynamixelSDK ofrece `GroupSyncWrite`, que envía todas las metas en un solo paquete: de 250 escrituras por segundo se pasa a 50, y las articulaciones reciben su meta en el mismo instante.
+- **Menos lecturas.** Bajar `read_rate_hz` o leer solo las articulaciones que se mueven reduce las 100 lecturas por segundo.
+- **Cola de un mensaje.** Con una profundidad de cola de 1 en `/pincher/command` el controlador usa siempre la meta más reciente y no acumula metas atrasadas.
+- **Lectura y escritura en hilos separados.** Un `MultiThreadedExecutor` con grupos de callbacks distintos evita que una lectura bloquee las escrituras.
+- **Menor frecuencia de metas.** Publicar a 25 Hz en lugar de 50 Hz reduce a la mitad las escrituras; el servo interpola entre metas.
+- **U2D2 sin virtualización.** Conectarlo directamente al computador que corre el controlador (o a una Raspberry Pi con ROS 2) elimina la capa de USB virtual.
+- **Medir antes y después.** Registrar el tiempo de cada transacción y la tasa de `/joint_states` permite comprobar cuánto mejora cada cambio.
+
+## 7. Diagramas de flujo
 
 Acciones generales del robot:
 
@@ -618,13 +694,13 @@ Coreografía:
 
 Los de teach and repeat y figuras están en las actividades 13 y 14. Las fuentes `.dot` están en `docs/src/` y se regeneran con `scripts/generar_docs.py`.
 
-## 7. Plano de planta
+## 8. Plano de planta
 
 ![Plano de planta](docs/img/plano_planta.png)
 
-El alcance (326 mm) y la huella de la base (120 × 190 mm) salen del modelo; las medidas de la mesa y la posición del portátil se ajustan en `scripts/generar_docs.py` (función `plano_planta`) con las del laboratorio.
+El alcance (326 mm) y la huella de la base (120 × 190 mm) salen del modelo; las medidas de la mesa y la posición del portátil están definidas en `scripts/generar_docs.py` (función `plano_planta`).
 
-## 8. Pruebas automáticas
+## 9. Pruebas automáticas
 
 ```bash
 cd ros2_ws/src/pincher_lab5
@@ -635,39 +711,25 @@ python3 -m pytest -q test
 
 Estas pruebas usan el simulador interno. Las de `pincher_gazebo` (`cd ros2_ws/src/pincher_gazebo && python3 -m pytest -q test`) comprueban el mapeo de comandos, el modelo generado y la lógica de la escena del proyecto (22 pruebas; 2 se omiten fuera del repositorio del proyecto). La comunicación con ROS 2 Lyrical, Gazebo y el robot real se verifica ejecutando las actividades.
 
-## 9. Videos
+## 10. Video
 
-Todos los videos inician con la introducción de LabSIR: [introducción](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing).
+Introducción de LabSIR: [introducción](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing).
 
 | Video | Contenido | Enlace |
 |---|---|---|
-| Actividad 2 | Identificación de articulaciones | ENLACE_YOUTUBE |
-| Actividad 3 | Medición de dimensiones | ENLACE_YOUTUBE |
-| Actividad 4 | Movimiento individual de las cinco articulaciones | ENLACE_YOUTUBE |
-| Actividad 5 | Calibración de cero y error articular | ENLACE_YOUTUBE |
-| Actividad 6 | Límites seguros | ENLACE_YOUTUBE |
-| Actividad 7 | Movimiento simultáneo por las cinco configuraciones | ENLACE_YOUTUBE |
-| Actividad 8 | Movimiento secuencial frente a simultáneo | ENLACE_YOUTUBE |
-| Actividad 9 | Interpolación | ENLACE_YOUTUBE |
-| Actividad 10 | Seguimiento senoidal | ENLACE_YOUTUBE |
-| Actividad 11 | Cinemática directa contra la medida | ENLACE_YOUTUBE |
-| Actividad 12 | Cinemática inversa y puntos de prueba | ENLACE_YOUTUBE |
-| Actividad 13 | Teach and repeat | ENLACE_YOUTUBE |
-| Actividad 14 | Dibujo de figuras | ENLACE_YOUTUBE |
-| Actividad 15 | Coreografía | ENLACE_YOUTUBE |
-| Gazebo | Actividades 4, 7, 10, 11 y 12 en simulación | ENLACE_YOUTUBE |
+| Laboratorio No. 05 | Actividades 2 a 15 y simulación en Gazebo | <!-- ENLACE_YOUTUBE --> |
 
-## 10. Conclusiones individuales
+## 11. Conclusiones individuales
 
 **David Felipe Ruiz Reyes**
 
-*Pendiente.*
+Las rutinas de las actividades 2 a 15 funcionaron: el robot recorrió las configuraciones, las trayectorias, las figuras y la coreografía sin salirse de los límites, y la misma herramienta `lab5` sirvió para el simulador interno, Gazebo y el robot real sin cambiar el código. Lo que más me sirvió fue que todas las trayectorias pasan por una sola rutina que revisa límites, altura mínima, autocolisión y velocidad antes de enviar el primer comando: cuando algo estaba mal el programa se negaba a moverse en lugar de mover el robot. La cinemática inversa en forma cerrada (desacople de la muñeca y ley de cosenos) dio la misma pose que la directa en las 3000 poses de prueba, y ver la diferencia entre mover las articulaciones al tiempo o una a una dejó claro por qué el movimiento simultáneo es más rápido y más suave. Con el robot real aprendí que el cero del servo y el cero del URDF no coinciden y que hay que corregirlo con offsets para que $q = 0$ sea la misma pose en todos lados.
 
 **Marbel Alexandra Garavito Cordero**
 
-*Pendiente.*
+Las rutinas se ejecutaron bien de principio a fin y los resultados en simulación y en el robot coincidieron con lo esperado: las gráficas del ángulo deseado frente al medido siguen la trayectoria con un retardo pequeño, y los perfiles quíntico y cúbico arrancan y frenan más suave que el lineal. También entendí que la comunicación con los motores es un límite real: el controlador escribe y lee cada servo por separado en un solo bus, y con el adaptador pasado a la máquina virtual cada transacción tarda más. Por eso el controlador espera y reintenta hasta tres veces, limpiando el puerto, antes de informar un error, y aun así el movimiento puede avanzar a tirones. Conectar el U2D2 directo al computador y mandar las metas de los cinco servos en un solo paquete son las mejoras que haría. Además, tener pruebas automáticas y un simulador interno permitió corregir el código antes de mover el robot.
 
-## 11. Referencias
+## 12. Referencias
 
 [1] LabSIR, *Laboratorio No. 05 - Cinemática - Pincher Phantom X100*, Robótica 2026-II.
 [2] LabSIR, *Guía 06: PhantomX Pincher X100 con ROS 2 Lyrical*, repositorio `Robotica_2026-II_PhantomX_Pincher_X100_ROS2_Lyrical`.

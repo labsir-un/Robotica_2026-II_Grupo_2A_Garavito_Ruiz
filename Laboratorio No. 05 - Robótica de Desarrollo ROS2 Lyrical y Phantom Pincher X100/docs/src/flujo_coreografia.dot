@@ -1,0 +1,18 @@
+digraph G {graph [fontname="Helvetica", rankdir=TB, nodesep=0.35, ranksep=0.4, bgcolor="white"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#3a5a8c"];
+edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  ini [label="Tempo de la canción (BPM)", shape=ellipse, fillcolor="#dff0d8"];
+  kf [label="Poses clave por pulso:\nintro, cintura, ola, giro, cierre\n(se repiten secciones hasta ≥ 45 s)"];
+  her [label="Interpolación Hermite cúbica\n(tangentes de Catmull-Rom), 50 Hz"];
+  chk [label="Verificar límites, altura mínima\ny velocidad máxima", shape=box];
+  ok [label="¿Segura?", shape=diamond, fillcolor="#fff6d6"];
+  bajo [label="Bloqueo: usar medio tiempo\no un tempo menor", fillcolor="#f8d7da", color="#a94442"];
+  cnt [label="Ir a la pose segura\ncuenta atrás 3, 2, 1"];
+  go [label="Iniciar audio y trayectoria\nal mismo tiempo (sin intervención)"];
+  fin [label="Pose segura final", shape=ellipse, fillcolor="#dff0d8"];
+  ini -> kf -> her -> chk -> ok;
+  ok -> bajo [label="no"];
+  ok -> cnt [label="sí"];
+  cnt -> go -> fin;
+}

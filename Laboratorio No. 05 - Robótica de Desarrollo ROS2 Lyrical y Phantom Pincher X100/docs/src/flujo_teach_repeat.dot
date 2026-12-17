@@ -1,0 +1,25 @@
+digraph G {graph [fontname="Helvetica", rankdir=TB, nodesep=0.35, ranksep=0.4, bgcolor="white"];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3fa", color="#3a5a8c"];
+edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  subgraph cluster_t { label="lab5 teach"; fontname="Helvetica"; color="#999999";
+    t1 [label="Sostener el brazo y\ndeshabilitar el torque"];
+    t2 [label="Mover el brazo a mano"];
+    t3 [label="Guardar pose: nombre, tiempo,\nángulos leídos de /joint_states"];
+    t4 [label="¿Poses guardadas = n?", shape=diamond, fillcolor="#fff6d6"];
+    t5 [label="Velocidad baja, habilitar torque\ny enviar la posición actual"];
+    t6 [label="Escribir poses_teach.yaml"];
+    t1 -> t2 -> t3 -> t4; t4 -> t2 [label="no"]; t4 -> t5 [label="sí"]; t5 -> t6;
+  }
+  subgraph cluster_p { label="lab5 play"; fontname="Helvetica"; color="#999999";
+    p1 [label="Leer YAML y validar\ncada pose contra límites"];
+    p2 [label="Ir a la primera pose"];
+    p3 [label="Para cada par de poses:\ntrayectoria quíntica con el\ntiempo de transición del YAML"];
+    p4 [label="¿Última pose?", shape=diamond, fillcolor="#fff6d6"];
+    p5 [label="¿Modo bucle?", shape=diamond, fillcolor="#fff6d6"];
+    p6 [label="Pose segura", shape=ellipse, fillcolor="#dff0d8"];
+    p7 [label="Ctrl+C: mantener posición", fillcolor="#f8d7da", color="#a94442"];
+    p1 -> p2 -> p3 -> p4; p4 -> p3 [label="no"]; p4 -> p5 [label="sí"]; p5 -> p3 [label="sí"]; p5 -> p6 [label="no"]; p3 -> p7 [style=dashed];
+  }
+  t6 -> p1 [style=dashed, label="archivo"];
+}
