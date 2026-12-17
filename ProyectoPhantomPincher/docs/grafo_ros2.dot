@@ -1,0 +1,43 @@
+digraph ros2 {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.45; ranksep=0.9; bgcolor="white"; compound=true;
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_ent { label="Entradas del operador"; style="rounded,filled"; fillcolor="#f3f0ff"; color="#9b8fd6";
+    gestos [label="/gestos\n(pincher_gestos)\ncamara + MediaPipe", shape=ellipse, style=filled, fillcolor="#e4dcff"];
+    orden  [label="/orden_hmi\n(ros2 run pincher_p2 orden)", shape=ellipse, style=filled, fillcolor="#e4dcff"];
+    sim    [label="/simulador_linea\n(etapa 1 + Epson simulados)", shape=ellipse, style=filled, fillcolor="#e4dcff"];
+  }
+  subgraph cluster_p2 { label="Logica de la estacion"; style="rounded,filled"; fillcolor="#fff8dc"; color="#d9b84a";
+    est [label="/estacion2_p2\n(pincher_p2)\nmaquina de estados", shape=ellipse, style=filled, fillcolor="#ffe9a0"];
+    pe  [label="/puente_epson\nTCP :2001", shape=ellipse, style=filled, fillcolor="#ffe9a0"];
+  }
+  subgraph cluster_sim { label="Simulacion (Gazebo Jetty)"; style="rounded,filled"; fillcolor="#eaf7ea"; color="#6bbf6b";
+    esc [label="/escena_gz\n(pincher_gazebo)\npiezas, agarre, teletransporte", shape=ellipse, style=filled, fillcolor="#cdeccd"];
+    gzb [label="/pincher_gz_bridge\nJointState -> Float64", shape=ellipse, style=filled, fillcolor="#cdeccd"];
+    rgb [label="ros_gz_bridge\n(parameter_bridge)", shape=ellipse, style=filled, fillcolor="#cdeccd"];
+    gz  [label="Gazebo\nphysics + world", shape=box3d, style=filled, fillcolor="#b6e2b6"];
+    rsp [label="/robot_state_publisher\n(tf)", shape=ellipse, style=filled, fillcolor="#cdeccd"];
+  }
+  subgraph cluster_real { label="Robot real"; style="rounded,filled,dashed"; fillcolor="#fdeeee"; color="#d98a8a";
+    ctl [label="/pincher_controller\n(pincher_control)\nDynamixelSDK", shape=ellipse, style="filled,dashed", fillcolor="#f8d0d0"];
+    motores [label="AX-12A / XL430\n5 servos", shape=box3d, style="filled,dashed", fillcolor="#f2baba"];
+  }
+  epson [label="Epson T3-401S\nSPEL+ (cliente TCP)", shape=box3d, style=filled, fillcolor="#dddddd"];
+
+  node [shape=box, style="filled", fillcolor="#ffffff", fontsize=9, color="#999999"];
+  t_orden [label="/linea/orden"]; t_lote [label="/linea/e1/lote"]; t_est [label="/linea/e2/estado"];
+  t_sol [label="/linea/e2/epson/solicitud"]; t_resp [label="/linea/e2/epson/respuesta"]; t_kit [label="/linea/e2/kit"];
+  t_cmd [label="/pincher/command"]; t_js [label="/joint_states"]; t_gz [label="/pincher/gz/<articulacion>\n(Float64 x7)"];
+  t_att [label="/pincher/<pieza>/attach|detach"];
+
+  gestos -> t_orden; orden -> t_orden; orden -> t_lote; sim -> t_lote; sim -> t_resp;
+  t_orden -> est; t_lote -> est; t_resp -> est; est -> t_sol; est -> t_est; est -> t_kit; est -> t_cmd;
+  t_sol -> sim; t_sol -> pe; pe -> t_resp; pe -> epson [dir=both, label="TCP", color="#222222"];
+  t_cmd -> gzb; t_cmd -> esc; t_cmd -> ctl [style=dashed];
+  gzb -> t_gz; t_gz -> rgb; rgb -> gz [dir=both]; gz -> rgb; rgb -> t_js; t_js -> est; t_js -> rsp;
+  ctl -> t_js [style=dashed]; ctl -> motores [dir=both, style=dashed];
+  t_lote -> esc; t_est -> esc; t_resp -> esc; t_kit -> esc;
+  esc -> t_att; t_att -> rgb;
+  esc -> gz [label="gz service set_pose\ngz topic -e (poses)", style=dotted, color="#2e7d32"];
+}

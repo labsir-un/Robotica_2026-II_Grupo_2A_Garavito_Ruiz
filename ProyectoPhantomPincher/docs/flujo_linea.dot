@@ -1,0 +1,16 @@
+digraph linea {
+  rankdir=LR; fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+  HMI [label="HMI / supervisor\nmodo y receta, START/STOP/RESET/HOME", fillcolor="#f1e8ff"];
+  E1 [label="E1 · ABB Caín + P1\nclasificación (visión)"];
+  E2 [label="E2 · Pincher P2 + Epson T3\nalimentación y orientación", fillcolor="#fff0cc", penwidth=2];
+  E3 [label="E3 · Motoman MH6 + P3\ninserción"];
+  E4 [label="E4 · ABB Abel + P4\ninspección"];
+  E1 -> E2 [label="/linea/e1/lote\n{lote, estado: CLASIFICADO, piezas}"];
+  E2 -> E3 [label="/linea/e2/kit\n{KIT_LISTO, receta, piezas}"];
+  E3 -> E4 [label="ensamble\n(acordar E3/E4)"];
+  HMI -> E2 [label="/linea/orden"];
+  E2 -> HMI [label="/linea/e2/estado, alarma, registro", style=dashed];
+  HMI -> E1 [style=dotted]; HMI -> E3 [style=dotted]; HMI -> E4 [style=dotted];
+}

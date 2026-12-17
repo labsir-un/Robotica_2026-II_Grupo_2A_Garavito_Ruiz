@@ -1,0 +1,18 @@
+digraph escena {
+  fontname="Helvetica"; ranksep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  cmd [shape=oval, label="/pincher/command\n(valor de gripper)"];
+  c1 [shape=diamond, fillcolor="#fff3c4", label="¿gripper < 0,30 rad\n(cerrar)?"];
+  t [label="esperar 0,5 s\n(los dedos cierran)"];
+  c2 [shape=diamond, fillcolor="#fff3c4", label="¿pieza a < 30 mm\ndel TCP y TCP bajo\n(< 70 mm sobre la cuna)?"];
+  att [fillcolor="#dcf5e3", label="attach: DetachableJoint\nlink4 ↔ pieza"];
+  nada [label="no se suelda nada"];
+  det [fillcolor="#dcf5e3", label="detach: suelta la pieza\n(sobre una placa de entrega queda como\nla dejó la trayectoria; la física decide)"];
+  rec [label="Epson contesta RECIBIDA:\nel Epson la levanta de su placa\ny la deja en su ranura del nido"];
+  ref [label="TCP a > 80 mm de la cuna vacía:\npasa la siguiente pieza de su bandeja"];
+  lote [label="lote nuevo (estación en reposo):\nlas piezas separadas llegan a sus bandejas\n(KIT_LISTO: lo entregado se repone)"];
+  cmd -> c1; c1 -> t [label="sí"]; c1 -> det [label="no (abrir)"];
+  t -> c2; c2 -> att [label="sí"]; c2 -> nada [label="no"];
+  det -> rec; rec -> ref [style=dashed]; ref -> lote [style=dashed];
+}

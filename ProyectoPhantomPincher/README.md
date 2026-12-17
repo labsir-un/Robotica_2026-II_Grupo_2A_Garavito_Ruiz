@@ -121,26 +121,21 @@ Con 4 DOF se controlan x, y, z y la inclinación de la herramienta, pero **no su
 ## 3. Estructura del repositorio
 
 ```text
-Proyecto_P2/
-├── README.md                          resumen de la línea y enlaces
-├── responsables.md                    reparto y bitácora
-├── 01_arquitectura_global/ … 10_videos_evidencias/    una carpeta por entregable del enunciado
-└── 03_estacion_orientacion_Epson_Pincher/             ← ESTACIÓN 2 (este README)
-    ├── README.md
-    ├── cad/                           cuna_V.stl, nido_vertical.stl, plantilla A3 1:1
-    ├── docs/                          documentos, guía de estudio y fuentes .dot de los diagramas
-    ├── epson/InterfazP2.prg           ejemplo SPEL+ de la interfaz con el Epson
-    ├── img/                           planos, diagramas y recorridos (PNG)
-    ├── pruebas/                       registros y mediciones de las pruebas
-    ├── scripts/                       crear_workspace.sh, instalar_gestos.sh, verificar_celda.py,
-    │                                  graficar_recorrido.py, plano_escena.py, generar_cad.py,
-    │                                  preparar_puerto.sh
-    └── ros2_ws/src/
-        ├── pincher_control/           controlador Dynamixel (guía 06, con offsets del cero y reintentos)
-        ├── pincher_description/       robot.xacro + 8 mallas STL + RViz (guía 06)
-        ├── pincher_gazebo/            Gazebo: xacro con física, mundo, escena, puentes
-        ├── pincher_p2/                lógica de la estación 2
-        └── pincher_gestos/            órdenes por gestos con la cámara
+ProyectoPhantomPincher/
+├── README.md
+├── cad/                           cuna_V.stl, nido_vertical.stl, plantilla A3 1:1
+├── docs/                          documentos, guía de estudio y fuentes .dot de los diagramas
+├── epson/InterfazP2.prg           ejemplo SPEL+ de la interfaz con el Epson
+├── img/                           planos, diagramas, recorridos y fotos
+├── scripts/                       crear_workspace.sh, instalar_gestos.sh, verificar_celda.py,
+│                                  graficar_recorrido.py, plano_escena.py, generar_cad.py,
+│                                  analizar_registro.py, preparar_puerto.sh
+└── ros2_ws/src/
+    ├── pincher_control/           controlador Dynamixel (guía 06, con offsets del cero y reintentos)
+    ├── pincher_description/       robot.xacro + 8 mallas STL + RViz (guía 06)
+    ├── pincher_gazebo/            Gazebo: xacro con física, mundo, escena, puentes
+    ├── pincher_p2/                lógica de la estación 2
+    └── pincher_gestos/            órdenes por gestos con la cámara
 ```
 
 Los paquetes están en `ros2_ws/src` y `scripts/crear_workspace.sh` los enlaza en `~/proyecto_ws/src`. Las carpetas `build/`, `install/` y `log/` no se suben.
@@ -178,9 +173,10 @@ sudo usermod -aG dialout $USER        # solo para el robot real; cerrar sesión 
 
 ### 4.3 Workspace
 
+Con el repositorio clonado en `~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz`:
+
 ```bash
-cd ~ && unzip Proyecto_P2_Estacion2.zip          # crea ~/Proyecto_P2
-~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/scripts/crear_workspace.sh   # crea ~/proyecto_ws y compila
+~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/scripts/crear_workspace.sh   # crea ~/proyecto_ws y compila
 ```
 
 El script (1) hace `source` de ROS 2, (2) crea `~/proyecto_ws/src` y **enlaza** (`ln -sfn`) cada paquete de `ros2_ws/src`, (3) inicializa `rosdep` si hace falta, (4) ejecuta `rosdep install` y (5) `colcon build --symlink-install`. Con el enlace simbólico, editar `.py`, `.yaml` o `.xacro` en el repositorio se refleja sin recompilar.
@@ -196,7 +192,7 @@ source /opt/ros/lyrical/setup.bash && source ~/proyecto_ws/install/setup.bash
 ### 4.4 Gestos (una sola vez)
 
 ```bash
-~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/scripts/instalar_gestos.sh
+~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/scripts/instalar_gestos.sh
 ```
 
 Instala `python3-pip`, `wget` y `rqt_image_view`, instala `mediapipe` con `pip --break-system-packages`, descarga el modelo `hand_landmarker.task` (comprueba que pese más de 1 MB) y abre un `HandLandmarker` de prueba para confirmar que carga.
@@ -405,7 +401,7 @@ Los 10 `soldadura` corresponden a las 10 piezas: `pieza_union`, `pieza_union2`, 
 La escena es el archivo `worlds/escena.sdf`, **generado** (no escrito a mano) por `pincher_gazebo/mundo.py` a partir de `config/escena.yaml`:
 
 ```bash
-cd ~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/ros2_ws/src/pincher_gazebo
+cd ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/ros2_ws/src/pincher_gazebo
 python3 -m pincher_gazebo.mundo        # escribe worlds/escena.sdf
 ```
 
@@ -946,12 +942,10 @@ Las fuentes `.dot` están en `docs/` y se regeneran con `dot -Tpng -Gdpi=130 doc
 ---
 ## 9. Uso
 
-### 9.1 Descomprimir y compilar
+### 9.1 Compilar
 
 ```bash
-cd ~
-unzip Proyecto_P2_Estacion2.zip                       # crea ~/Proyecto_P2
-~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/scripts/crear_workspace.sh
+~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/scripts/crear_workspace.sh
 source /opt/ros/lyrical/setup.bash && source ~/proyecto_ws/install/setup.bash
 ```
 
@@ -965,11 +959,11 @@ cd ~/proyecto_ws && colcon build --symlink-install --packages-select pincher_p2 
 ### 9.2 Pruebas automáticas (sin ROS ni Gazebo)
 
 ```bash
-cd ~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/ros2_ws/src
+cd ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/ros2_ws/src
 (cd pincher_p2     && python3 -m pytest -q test)       # 71 pruebas
 (cd pincher_gazebo && python3 -m pytest -q test)       # 46 pruebas
 (cd pincher_gestos && python3 -m pytest -q test)       # 48 pruebas
-cd ~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher && python3 scripts/verificar_celda.py   # valida la celda
+cd ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher && python3 scripts/verificar_celda.py   # valida la celda
 ```
 
 ### 9.3 Simulación completa en Gazebo (cuatro terminales)
@@ -1065,7 +1059,7 @@ En VirtualBox, la webcam del anfitrión se pasa con `VBoxManage controlvm "<nomb
 La estación escribe un CSV (`~/pincher_p2_registro.csv`, parámetro `registro_csv`) con cada evento (`INICIO_KIT`, `PICK_OK`, `SOLICITUD`, `TRANSFERENCIA_OK`, `KIT_LISTO`, `FALLA`, ...):
 
 ```bash
-python3 ~/Proyecto_P2/09_pruebas_resultados/analizar_registro.py ~/pincher_p2_registro.csv
+python3 ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/scripts/analizar_registro.py ~/pincher_p2_registro.csv
 ```
 
 Usar un archivo distinto para simulación y para el robot (`--ros-args -p registro_csv:=...`).
@@ -1073,7 +1067,7 @@ Usar un archivo distinto para simulación y para el robot (`--ros-args -p regist
 ### 9.8 Regenerar planos, diagramas y la escena
 
 ```bash
-cd ~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher
+cd ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher
 python3 scripts/verificar_celda.py              # valida la celda y regenera planta_celda.png, alzado_poses.png y la plantilla A3
 python3 scripts/graficar_recorrido.py E1        # recorrido del TCP (E1, E2 o E3)
 python3 scripts/plano_escena.py                 # planta de la escena de Gazebo
@@ -1168,7 +1162,7 @@ El código de la estación **no cambia** entre simulación y robot real: ambos h
 
 1. **Alimentación y bus.** Fuente de 12 V al Pincher; adaptador USB (U2D2 o USB2Dynamixel) al PC; servos en cadena (ID 1 a 5, 1 Mbaud). Verificar `ls -l /dev/ttyUSB*` y estar en el grupo `dialout`. El script `scripts/preparar_puerto.sh` da permisos al puerto, fija el temporizador de latencia en 1 ms y avisa si ya hay un `control_servo` abierto:
    ```bash
-   ~/Proyecto_P2/03_estacion_orientacion_Epson_Pincher/scripts/preparar_puerto.sh /dev/ttyUSB0
+   ~/Robotica_2026-II_Grupo_2A_Garavito_Ruiz/ProyectoPhantomPincher/scripts/preparar_puerto.sh /dev/ttyUSB0
    ros2 run pincher_control scan_dynamixel --ros-args -p protocol_version:=1.0 -p max_id:=10    # deben salir los IDs 1 a 5
    ```
    En una máquina virtual el adaptador se pasa al invitado desde Dispositivos, USB, FTDI.

@@ -1,0 +1,21 @@
+digraph ciclo {
+  fontname="Helvetica"; ranksep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  d1 [shape=diamond, fillcolor="#fff3c4", label="¿FIN pedido?"];
+  d2 [shape=diamond, fillcolor="#fff3c4", label="¿hay lote\nCLASIFICADO?"];
+  d3 [shape=diamond, fillcolor="#fff3c4", label="¿kit sin falla?"];
+  d4 [shape=diamond, fillcolor="#fff3c4", label="¿FIN pedido o\nllegó a N kits?"];
+  ini [shape=oval, label="START receta --ciclo [N]\n(estación en READY)"];
+  esp [label="esperar lote de la estación 1\n(en READY, hasta timeout_lote_s)"];
+  kit [label="ejecutar un kit completo\n(pick, transferencia, acuses, HOME)"];
+  fin [shape=oval, fillcolor="#dcf5e3", label="CICLO_FIN\nbrazo quieto en HOME\nestación en READY"];
+  F [shape=oval, fillcolor="#ffd9d9", label="FAULT\nalarma + registro\n(RESET --seguro, HOME)"];
+  stop [shape=oval, fillcolor="#ffd9d9", label="STOP en cualquier momento:\nse corta entre tramos de 0,5 s → FAULT"];
+  ini -> d1; d1 -> fin [label="sí"]; d1 -> d2 [label="no"];
+  d2 -> kit [label="sí"]; d2 -> esp [label="no"]; esp -> d2;
+  esp -> F [label="timeout:\nMATERIAL_FALTANTE"];
+  kit -> d3; d3 -> d4 [label="sí"]; d3 -> F [label="no"];
+  d4 -> fin [label="sí"]; d4 -> d2 [label="no"];
+  stop -> F [style=dashed];
+}

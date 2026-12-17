@@ -1,0 +1,28 @@
+digraph nodos {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+  orden [label="orden\n(HMI de consola)"];
+  est [label="estacion\n(pincher_p2)", fillcolor="#fff3c4"];
+  sim [label="simulador_linea\n(estación 1 y Epson)"];
+  pe [label="puente_epson\n(TCP 2001)"];
+  epson [label="Epson T3\n(SPEL+)", shape=box, fillcolor="#e6e6e6"];
+  gzb [label="gz_command_bridge\n(pincher_gazebo)"];
+  gz [label="Gazebo + ros_gz_bridge\n/pincher/gz/<articulación>", fillcolor="#e0f0e0"];
+  real [label="pincher_controller\n(robot real)", fillcolor="#f5e0e0"];
+  esc [label="escena_gz\n(escena:=true)"];
+  orden -> est [label="/linea/orden"];
+  orden -> est [label="/linea/e1/lote"];
+  sim -> est [label="/linea/e1/lote\n/linea/e2/epson/respuesta"];
+  est -> sim [label="/linea/e2/epson/solicitud\n/linea/e2/estado"];
+  est -> pe [label="/linea/e2/epson/solicitud"];
+  pe -> est [label="/linea/e2/epson/respuesta"];
+  pe -> epson [dir=both, label="TCP"];
+  est -> gzb [label="/pincher/command"];
+  est -> real [label="/pincher/command", style=dashed];
+  gzb -> gz [label="Float64"];
+  gz -> est [label="/joint_states"];
+  real -> est [label="/joint_states", style=dashed];
+  est -> esc [label="/pincher/command\n/linea/e2/estado"];
+  esc -> gz [label="attach / detach\nset_pose"];
+}

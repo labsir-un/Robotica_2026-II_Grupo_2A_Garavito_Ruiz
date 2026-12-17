@@ -1,0 +1,20 @@
+digraph estados {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#e8f1ff", fontname="Helvetica"];
+  edge [fontname="Helvetica", fontsize=10];
+  FAULT [fillcolor="#ffd9d9"]; DONE [fillcolor="#dcf5e3"];
+  IDLE -> READY [label="HOME (llega a home)"];
+  READY -> RUN [label="START receta\n+ lote CLASIFICADO"];
+  RUN -> WAIT [label="publica SOLICITUD / ENTREGADA"];
+  WAIT -> RUN [label="LIBRE / RECIBIDA /\nCOLOCADA / ZONA_LIBRE"];
+  RUN -> DONE [label="kit completo\n→ KIT_LISTO"];
+  DONE -> READY [label="HOME"];
+  DONE -> IDLE [label="RESET"];
+  DONE -> FAULT [label="STOP"];
+  IDLE -> FAULT [label="STOP"]; READY -> FAULT [label="STOP / receta o material inválidos"];
+  RUN -> FAULT [label="STOP, pick fallido,\nsin referencia"];
+  WAIT -> FAULT [label="STOP, FALLA del Epson,\nplazo vencido"];
+  RUN -> READY [label="modo ciclo: kit listo\n(o FIN: termina el kit)"];
+  READY -> READY [label="ciclo: espera lote nuevo"];
+  FAULT -> IDLE [label="RESET\n(condición segura confirmada)"];
+}

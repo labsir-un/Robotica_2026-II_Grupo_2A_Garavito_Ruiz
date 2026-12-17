@@ -1,0 +1,27 @@
+digraph flujo {
+  fontname="Helvetica"; ranksep=0.35;
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  node [shape=diamond, fillcolor="#fff3c4"]; d0; d1; d2; d3; d4; dn;
+  node [shape=box, fillcolor="#eef4ff"];
+  ini [shape=oval, label="IDLE → HOME → READY"];
+  ent [label="Entrada: lote CLASIFICADO (E1)\n+ START receta (HMI)"];
+  d0 [label="¿receta válida y\nmaterial suficiente?"];
+  pick [label="Tomar pieza n\nabrir → sobre cuna → bajar → cerrar → subir"];
+  d1 [label="¿dedos detenidos\npor la pieza?"];
+  re [label="reintentos disponibles", shape=diamond, fillcolor="#fff3c4"];
+  esp [label="Ir a espera (fuera de la zona)\nSOLICITUD →"];
+  d2 [label="← LIBRE antes\ndel plazo?"];
+  dep [label="zona_p2 = verdadero\nllevar, bajar, abrir, subir, volver a espera\nzona_p2 = falso · ENTREGADA →"];
+  d3 [label="¿pieza aún sujeta\nsobre la transferencia?"];
+  d4 [label="← RECIBIDA, COLOCADA,\nZONA_LIBRE a tiempo?"];
+  dn [label="¿quedan piezas?"];
+  kit [label="HOME · publicar KIT_LISTO\nDONE", fillcolor="#dcf5e3"];
+  F [label="FAULT: alarma + registro\nesperar RESET con condición segura", fillcolor="#ffd9d9"];
+  ini -> ent -> d0; d0 -> pick [label="sí"]; d0 -> F [label="no: MATERIAL_FALTANTE /\nRECETA_INVALIDA"];
+  pick -> d1; d1 -> esp [label="sí"]; d1 -> re [label="no"]; re -> pick [label="sí"]; re -> F [label="no: PICK_FALLIDO"];
+  esp -> d2; d2 -> d3 [label="sí"]; d2 -> F [label="no: TRANSFERENCIA_BLOQUEADA"];
+  d3 -> dep [label="sí"]; d3 -> F [label="no: PICK_FALLIDO"];
+  dep -> d4; d4 -> dn [label="sí"]; d4 -> F [label="no: TRANSFERENCIA_BLOQUEADA"];
+  dn -> pick [label="sí"]; dn -> kit [label="no"];
+}
