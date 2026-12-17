@@ -10,7 +10,10 @@
 
 **Estación a cargo del grupo:** etapa 2 de la línea, con el **Epson T3-401S «Junior»** y el **PhantomX Pincher X100 No. 2 (P2)** en la estación 2.
 
-📹 **Video explicativo del proyecto:** https://youtu.be/2gzamDJuYDU (inicia con la [introducción de LabSIR](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing))
+📹 **Video explicativo del proyecto:** https://youtu.be/2gzamDJuYDU 
+[![Video de la práctica](https://img.youtube.com/vi/2gzamDJuYDU/hqdefault.jpg)](https://youtu.be/2gzamDJuYDU)
+
+(https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing))
 
 > Este documento es el **README principal y autocontenido** del proyecto: explica qué se hizo, con qué paquetes, cómo funciona cada nodo, cómo se simuló en Gazebo, cómo se usa, cómo se modifica y cómo se pasaría al robot real. Los recorridos línea por línea del código están en [`docs/CODIGO_LINEA_A_LINEA.md`](docs/CODIGO_LINEA_A_LINEA.md) y la guía de estudio del equipo en [`docs/GUIA_ESTUDIO.md`](docs/GUIA_ESTUDIO.md).
 
