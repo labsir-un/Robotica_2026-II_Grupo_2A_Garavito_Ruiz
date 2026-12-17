@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<robot name="filoberta" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_meshes" default="true"/>
+  <!-- escena:=true agrega colisiones a los dedos y los DetachableJoint con que la pinza sujeta
+       las piezas del mundo escena.sdf (ver README, "Escena de la estación 2"). -->
+  <xacro:arg name="escena" default="false"/>
+  <!-- ARCHIVO GENERADO a partir de pincher_description/urdf/robot.xacro (guía 06) con:
+       inercias, amortiguamiento, sin <mimic> (los dedos se comandan desde gz_command_bridge)
+       y los plugins de Gazebo al final. La geometría no se modifica. -->
+
+  <!-- Dimensiones cinemáticas suministradas para el modelo PX100. -->
+  <xacro:property name="L1" value="0.0445"/>
+  <xacro:property name="L2" value="0.1010"/>
+  <xacro:property name="L3" value="0.1010"/>
+  <xacro:property name="L4" value="0.1190"/>
+  <xacro:property name="Lm" value="0.0315"/>
+
+  <material name="pincher_black">
+    <color rgba="0.15 0.15 0.15 1.0"/>
+  </material>
+
+  <!-- Cuando no están las mallas, el mismo árbol cinemático se visualiza con cajas. -->
+  <xacro:macro name="visual_mesh_or_box" params="mesh mesh_xyz mesh_rpy box_size box_xyz box_rpy">
+    <xacro:if value="$(arg use_meshes)">
+      <visual>
+        <origin xyz="${mesh_xyz}" rpy="${mesh_rpy}"/>
+        <geometry>
+          <mesh filename="package://pincher_description/meshes/${mesh}" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="pincher_black"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="$(arg use_meshes)">
+      <visual>
+        <origin xyz="${box_xyz}" rpy="${box_rpy}"/>
+        <geometry>
+          <box size="${box_size}"/>
+        </geometry>
+        <material name="pincher_black"/>
+      </visual>
+    </xacro:unless>
+  </xacro:macro>
+
+  <!-- Caja de colisión del dedo (extremos de la malla STL: x de -43 a 12 mm, y de 0 a 16 mm, z de +-14,5 mm). -->
+  <xacro:macro name="colision_dedo">
+    <xacro:if value="$(arg escena)">
+      <collision>
+        <origin xyz="-0.0155 0.008 0" rpy="0 0 0"/>
+        <geometry><box size="0.055 0.016 0.029"/></geometry>
+      </collision>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- Soldadura pieza-pinza (se activa con un mensaje vacío en /pincher/<modelo>/attach y /detach). -->
+  <xacro:macro name="soldadura" params="modelo">
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>link4</parent_link>
+      <child_model>${modelo}</child_model>
+      <child_link>cuerpo</child_link>
+      <attach_topic>/pincher/${modelo}/attach</attach_topic>
+      <detach_topic>/pincher/${modelo}/detach</detach_topic>
+      <output_topic>/pincher/${modelo}/estado</output_topic>
+    </plugin>
+  </xacro:macro>
+
+  <link name="world"/>
+
+  <joint name="joint_world" type="fixed">
+    <parent link="world"/>
+    <child link="link0"/>
+  </joint>
+
+  <link name="link0">
+    <inertial>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_1_base.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 0.0 ${pi/2}"
+      box_size="0.10 0.10 0.045"
+      box_xyz="0.0 0.0 0.0225"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="waist" type="revolute">
+    <origin xyz="0.0 0.0 ${0.08945-L1}" rpy="0.0 0.0 0.0"/>
+    <parent link="link0"/>
+    <child link="link1"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit lower="${-150*pi/180}" upper="${150*pi/180}" effort="4.0" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <link name="link1">
+    <inertial>
+      <origin xyz="0 0 0.01" rpy="0 0 0"/>
+      <mass value="0.04"/>
+      <inertia ixx="2e-05" iyy="2e-05" izz="2e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_2_shoulder.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 0.0 ${pi/2}"
+      box_size="0.065 0.065 0.070"
+      box_xyz="0.0 0.0 0.015"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="shoulder" type="revolute">
+    <origin xyz="0.0 0.0 ${L1}" rpy="${-pi/2} 0.0 0.0"/>
+    <parent link="link1"/>
+    <child link="link2"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit lower="${-150*pi/180}" upper="${150*pi/180}" effort="4.0" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <link name="link2">
+    <inertial>
+      <origin xyz="${Lm/2} ${-L2/2} 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5e-05" iyy="5e-05" izz="5e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_3_upper_arm.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="${pi/2} ${-pi/2} 0.0"
+      box_size="0.045 ${L2} 0.045"
+      box_xyz="${Lm/2} ${-L2/2} 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="elbow" type="revolute">
+    <origin xyz="${Lm} ${-L2} 0.0" rpy="0.0 0.0 ${-atan2(L2,Lm)}"/>
+    <parent link="link2"/>
+    <child link="link3"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit lower="${-150*pi/180}" upper="${150*pi/180}" effort="4.0" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <link name="link3">
+    <inertial>
+      <origin xyz="${L3/2} 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5e-05" iyy="5e-05" izz="5e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_4_forearm.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 ${pi/2} ${pi/2+atan2(L2,Lm)}"
+      box_size="${L3} 0.040 0.040"
+      box_xyz="${L3/2} 0.0 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="wrist" type="revolute">
+    <origin xyz="${L3*cos(atan2(L2,Lm))} ${L3*sin(atan2(L2,Lm))} 0.0" rpy="0.0 0.0 ${atan2(L2,Lm)}"/>
+    <parent link="link3"/>
+    <child link="link4"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit lower="${-150*pi/180}" upper="${150*pi/180}" effort="4.0" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <link name="link4">
+    <inertial>
+      <origin xyz="${L4/2} 0 0" rpy="0 0 0"/>
+      <mass value="0.08"/>
+      <inertia ixx="8e-05" iyy="8e-05" izz="8e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_5_gripper.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 ${-pi/2} ${pi/2}"
+      box_size="${L4} 0.055 0.050"
+      box_xyz="${L4/2} 0.0 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="joint4" type="fixed">
+    <origin xyz="${L4} 0.0 0.0" rpy="${-pi/2} 0.0 ${-pi/2}"/>
+    <parent link="link4"/>
+    <child link="gripper_bar"/>
+  </joint>
+
+  <link name="gripper_bar">
+    <inertial>
+      <origin xyz="0.035 0 0" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="2e-05" iyy="2e-05" izz="2e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_7_gripper_bar.stl"
+      mesh_xyz="0.0 0.0 ${-L4}"
+      mesh_rpy="${-pi/2} 0.0 ${-pi/2}"
+      box_size="0.075 0.020 0.018"
+      box_xyz="0.035 0.0 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="gripper" type="revolute">
+    <origin xyz="0.066 0.0 0.0" rpy="0.0 ${pi/2} 0.0"/>
+    <parent link="link4"/>
+    <child link="prop"/>
+    <axis xyz="0.0 0.0 1.0"/>
+    <limit lower="${-pi/2}" upper="${pi/2}" effort="2.0" velocity="1.0"/>
+    <dynamics damping="0.02" friction="0.0"/>
+  </joint>
+
+  <link name="prop">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="5e-05" iyy="5e-05" izz="5e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_6_gripper_prop.stl"
+      mesh_xyz="0.0 0.0 -0.066"
+      mesh_rpy="${-pi/2} 0.0 0.0"
+      box_size="0.025 0.025 0.050"
+      box_xyz="0.0 0.0 -0.025"
+      box_rpy="0.0 0.0 0.0"/>
+  </link>
+
+  <joint name="joint6" type="prismatic">
+    <origin xyz="0.0 0.0 ${0.08605-L4}" rpy="0.0 ${pi/2} 0.0"/>
+    <parent link="gripper_bar"/>
+    <child link="finger_1"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <limit lower="-0.04" upper="-0.015" effort="2.0" velocity="0.05"/>
+    <dynamics damping="0.02" friction="0.0"/>
+  </joint>
+
+  <link name="finger_1">
+    <inertial>
+      <origin xyz="0.035 0 0" rpy="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-05" iyy="1e-05" izz="1e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_8_gripper_finger.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 0.0 0.0"
+      box_size="0.070 0.012 0.015"
+      box_xyz="0.035 0.0 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+    <xacro:colision_dedo/>
+  </link>
+
+  <joint name="joint7" type="prismatic">
+    <origin xyz="0.0 0.0 ${0.08605-L4}" rpy="0.0 ${pi/2} ${pi}"/>
+    <parent link="gripper_bar"/>
+    <child link="finger_2"/>
+    <axis xyz="0.0 1.0 0.0"/>
+    <limit lower="-0.04" upper="-0.015" effort="2.0" velocity="0.05"/>
+    <dynamics damping="0.02" friction="0.0"/>
+  </joint>
+
+  <link name="finger_2">
+    <inertial>
+      <origin xyz="0.035 0 0" rpy="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-05" iyy="1e-05" izz="1e-05" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <xacro:visual_mesh_or_box
+      mesh="px100_8_gripper_finger.stl"
+      mesh_xyz="0.0 0.0 0.0"
+      mesh_rpy="0.0 0.0 0.0"
+      box_size="0.070 0.012 0.015"
+      box_xyz="0.035 0.0 0.0"
+      box_rpy="0.0 0.0 0.0"/>
+    <xacro:colision_dedo/>
+  </link>
+
+  <xacro:if value="$(arg escena)">
+    <gazebo reference="finger_1"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+    <gazebo reference="finger_2"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  </xacro:if>
+
+  <!-- Gazebo (Jetty). Ganancias: ver README de pincher_gazebo, sección "Ajuste". -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>waist</joint_name>
+      <topic>/pincher/gz/waist</topic>
+      <p_gain>8</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>0.3</d_gain>
+      <i_max>1.0</i_max>
+      <i_min>-1.0</i_min>
+      <cmd_max>4.0</cmd_max>
+      <cmd_min>-4.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>shoulder</joint_name>
+      <topic>/pincher/gz/shoulder</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>0.8</d_gain>
+      <i_max>2.0</i_max>
+      <i_min>-2.0</i_min>
+      <cmd_max>4.0</cmd_max>
+      <cmd_min>-4.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>elbow</joint_name>
+      <topic>/pincher/gz/elbow</topic>
+      <p_gain>12</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>0.3</d_gain>
+      <i_max>1.0</i_max>
+      <i_min>-1.0</i_min>
+      <cmd_max>4.0</cmd_max>
+      <cmd_min>-4.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>wrist</joint_name>
+      <topic>/pincher/gz/wrist</topic>
+      <p_gain>5</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>0.05</d_gain>
+      <i_max>0.5</i_max>
+      <i_min>-0.5</i_min>
+      <cmd_max>4.0</cmd_max>
+      <cmd_min>-4.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>gripper</joint_name>
+      <topic>/pincher/gz/gripper</topic>
+      <p_gain>0.1</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>0.005</d_gain>
+      <i_max>0.0</i_max>
+      <i_min>-0.0</i_min>
+      <cmd_max>0.5</cmd_max>
+      <cmd_min>-0.5</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>joint6</joint_name>
+      <topic>/pincher/gz/joint6</topic>
+      <p_gain>300.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>2.0</d_gain>
+      <i_max>0.0</i_max>
+      <i_min>-0.0</i_min>
+      <cmd_max>5.0</cmd_max>
+      <cmd_min>-5.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>joint7</joint_name>
+      <topic>/pincher/gz/joint7</topic>
+      <p_gain>300.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>2.0</d_gain>
+      <i_max>0.0</i_max>
+      <i_min>-0.0</i_min>
+      <cmd_max>5.0</cmd_max>
+      <cmd_min>-5.0</cmd_min>
+    </plugin>
+    <xacro:if value="$(arg escena)">
+      <xacro:soldadura modelo="pieza_union"/>
+      <xacro:soldadura modelo="pieza_codo"/>
+      <xacro:soldadura modelo="pieza_tee"/>
+      <xacro:soldadura modelo="pieza_tubo1"/>
+      <xacro:soldadura modelo="pieza_tubo2"/>
+      <xacro:soldadura modelo="pieza_tubo3"/>
+    </xacro:if>
+  </gazebo>
+</robot>

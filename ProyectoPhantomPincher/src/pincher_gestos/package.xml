@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pincher_gestos</name>
+  <version>0.1.0</version>
+  <description>Órdenes de la estación 2 con gestos de la mano (cuenta de dedos con una cámara)</description>
+  <maintainer email="pendiente@unal.edu.co">David Felipe Ruiz Reyes, Marbel Alexandra Garavito Cordero</maintainer>
+  <license>MIT</license>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <!-- mediapipe y opencv se instalan con pip (ver README); no son claves de rosdep -->
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

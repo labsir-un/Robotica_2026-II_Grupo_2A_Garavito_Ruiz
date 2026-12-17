@@ -1,0 +1,11 @@
+# Poses de teach and repeat (grados): base, hombro, codo, muñeca, pinza.
+# Poses iniciales de ejemplo; se sobrescriben con: lab5 teach
+poses:
+  - {nombre: inicio,    t_s: 2.0, q_deg: [0, 0, 0, 0, 0]}
+  - {nombre: elevar,    t_s: 2.0, q_deg: [0, -30, 10, 10, 0]}
+  - {nombre: izquierda, t_s: 2.5, q_deg: [40, -10, 30, -20, 0]}
+  - {nombre: abrir,     t_s: 2.0, q_deg: [40, 10, 40, -30, 30]}
+  - {nombre: cerrar,    t_s: 1.5, q_deg: [40, 10, 40, -30, -10]}
+  - {nombre: centro,    t_s: 2.5, q_deg: [0, 0, 30, -20, -10]}
+  - {nombre: derecha,   t_s: 2.5, q_deg: [-40, -10, 30, -20, 0]}
+  - {nombre: retorno,   t_s: 2.5, q_deg: [0, 0, 0, 0, 0]}

@@ -1,0 +1,9 @@
+# Offsets de cero por articulación (grados): q_comando = q_deseado + offset.
+# Se sobrescribe con: lab5 calib ... --guardar
+# Hasta realizar la calibración real todos valen cero.
+offset_cero_deg:
+  waist: 0.0
+  shoulder: 0.0
+  elbow: 0.0
+  wrist: 0.0
+  gripper: 0.0

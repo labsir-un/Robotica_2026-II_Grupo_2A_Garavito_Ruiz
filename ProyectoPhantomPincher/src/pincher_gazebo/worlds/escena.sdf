@@ -1,0 +1,844 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="pincher_world">
+    <physics name="paso_2ms" type="dart">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster">
+      <dynamic_pose_hertz>10</dynamic_pose_hertz>   <!-- escena_gz lee de aqui las poses reales de las piezas -->
+    </plugin>
+
+    <light type="directional" name="sol">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+
+    <!-- Mesa de trabajo: la cara superior está en z = 0, donde apoya la base del robot -->
+    <model name="mesa">
+      <static>true</static>
+      <link name="tablero">
+        <pose>0.15 -0.05 -0.01 0 0 0</pose>
+        <visual name="v">
+          <geometry><box><size>1.1 1.6 0.02</size></box></geometry>
+          <material><ambient>0.75 0.75 0.78 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><box><size>1.1 1.6 0.02</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- ESCENA DE LA ESTACION 2 (generada por pincher_gazebo.mundo a partir de config/escena.yaml) -->
+    <model name="soportes">
+      <static>true</static>
+      <link name="cuna_entrada_union">
+        <pose>0.1475 0.0368 0.0090 0 0 0.2443</pose>
+        <collision name="c_cuna_entrada_union"><geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry></collision>
+        <visual name="v_cuna_entrada_union">
+          <geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="cuna_entrada_codo">
+        <pose>0.1037 0.1112 0.0090 0 0 0.8203</pose>
+        <collision name="c_cuna_entrada_codo"><geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry></collision>
+        <visual name="v_cuna_entrada_codo">
+          <geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="cuna_entrada_tee">
+        <pose>0.0264 0.1497 0.0090 0 0 1.3963</pose>
+        <collision name="c_cuna_entrada_tee"><geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry></collision>
+        <visual name="v_cuna_entrada_tee">
+          <geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="cuna_entrada_tubo">
+        <pose>-0.0594 0.1399 0.0090 0 0 1.9722</pose>
+        <collision name="c_cuna_entrada_tubo"><geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry></collision>
+        <visual name="v_cuna_entrada_tubo">
+          <geometry><box><size>0.0500 0.0500 0.0180</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="placa_entrega_1">
+        <pose>0.1410 -0.0513 0.0090 0 0 -0.3491</pose>
+        <collision name="c_placa_entrega_1"><geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry></collision>
+        <visual name="v_placa_entrega_1">
+          <geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry>
+          <material><ambient>0.30 0.35 0.45 1</ambient><diffuse>0.30 0.35 0.45 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="placa_entrega_2">
+        <pose>0.0934 -0.1174 0.0090 0 0 -0.8988</pose>
+        <collision name="c_placa_entrega_2"><geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry></collision>
+        <visual name="v_placa_entrega_2">
+          <geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry>
+          <material><ambient>0.30 0.35 0.45 1</ambient><diffuse>0.30 0.35 0.45 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="placa_entrega_3">
+        <pose>0.0183 -0.1489 0.0090 0 0 -1.4486</pose>
+        <collision name="c_placa_entrega_3"><geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry></collision>
+        <visual name="v_placa_entrega_3">
+          <geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry>
+          <material><ambient>0.30 0.35 0.45 1</ambient><diffuse>0.30 0.35 0.45 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="placa_entrega_4">
+        <pose>-0.0622 -0.1365 0.0090 0 0 -1.9984</pose>
+        <collision name="c_placa_entrega_4"><geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry></collision>
+        <visual name="v_placa_entrega_4">
+          <geometry><box><size>0.0600 0.0600 0.0180</size></box></geometry>
+          <material><ambient>0.30 0.35 0.45 1</ambient><diffuse>0.30 0.35 0.45 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_union_fondo">
+        <pose>0.2700 0.5000 0.0020 0 0 1.5708</pose>
+        <collision name="c_bandeja_union_fondo"><geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry></collision>
+        <visual name="v_bandeja_union_fondo">
+          <geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_union_n">
+        <pose>0.2495 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_union_n"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_union_n">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_union_s">
+        <pose>0.2905 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_union_s"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_union_s">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_union_e">
+        <pose>0.2700 0.5240 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_union_e"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_union_e">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_union_o">
+        <pose>0.2700 0.4760 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_union_o"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_union_o">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_codo_fondo">
+        <pose>0.1100 0.5000 0.0020 0 0 1.5708</pose>
+        <collision name="c_bandeja_codo_fondo"><geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry></collision>
+        <visual name="v_bandeja_codo_fondo">
+          <geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_codo_n">
+        <pose>0.0895 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_codo_n"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_codo_n">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_codo_s">
+        <pose>0.1305 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_codo_s"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_codo_s">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_codo_e">
+        <pose>0.1100 0.5240 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_codo_e"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_codo_e">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_codo_o">
+        <pose>0.1100 0.4760 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_codo_o"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_codo_o">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tee_fondo">
+        <pose>-0.0500 0.5000 0.0020 0 0 1.5708</pose>
+        <collision name="c_bandeja_tee_fondo"><geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry></collision>
+        <visual name="v_bandeja_tee_fondo">
+          <geometry><box><size>0.0520 0.0450 0.0040</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tee_n">
+        <pose>-0.0705 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tee_n"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tee_n">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tee_s">
+        <pose>-0.0295 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tee_s"><geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tee_s">
+          <geometry><box><size>0.0520 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tee_e">
+        <pose>-0.0500 0.5240 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tee_e"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tee_e">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tee_o">
+        <pose>-0.0500 0.4760 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tee_o"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tee_o">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tubo_fondo">
+        <pose>-0.2100 0.5000 0.0020 0 0 1.5708</pose>
+        <collision name="c_bandeja_tubo_fondo"><geometry><box><size>0.1160 0.0450 0.0040</size></box></geometry></collision>
+        <visual name="v_bandeja_tubo_fondo">
+          <geometry><box><size>0.1160 0.0450 0.0040</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tubo_n">
+        <pose>-0.2305 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tubo_n"><geometry><box><size>0.1160 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tubo_n">
+          <geometry><box><size>0.1160 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tubo_s">
+        <pose>-0.1895 0.5000 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tubo_s"><geometry><box><size>0.1160 0.0040 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tubo_s">
+          <geometry><box><size>0.1160 0.0040 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tubo_e">
+        <pose>-0.2100 0.5560 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tubo_e"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tubo_e">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bandeja_tubo_o">
+        <pose>-0.2100 0.4440 0.0100 0 0 1.5708</pose>
+        <collision name="c_bandeja_tubo_o"><geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry></collision>
+        <visual name="v_bandeja_tubo_o">
+          <geometry><box><size>0.0040 0.0450 0.0120</size></box></geometry>
+          <material><ambient>0.45 0.47 0.52 1</ambient><diffuse>0.45 0.47 0.52 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="almacen_oculto">
+        <pose>0.1250 0.0000 -0.6200 0 0 0</pose>
+        <collision name="c_almacen"><geometry><box><size>0.5000 0.5000 0.0400</size></box></geometry></collision>
+      </link>
+      <link name="nido_epson">
+        <pose>0.0500 -0.5000 0.0090 0 0 0.0000</pose>
+        <collision name="c_nido_epson"><geometry><box><size>0.3600 0.1600 0.0180</size></box></geometry></collision>
+        <visual name="v_nido_epson">
+          <geometry><box><size>0.3600 0.1600 0.0180</size></box></geometry>
+          <material><ambient>0.30 0.35 0.45 1</ambient><diffuse>0.30 0.35 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="epson_t3">
+      <static>true</static>
+      <pose>0.4000 -0.5000 0 0 0 0</pose>
+      <link name="cuerpo">
+        <visual name="base">
+          <pose>0.0000 0.0000 0.0825 0 0 0.0000</pose>
+          <geometry><box><size>0.2700 0.2700 0.1650</size></box></geometry>
+          <material><ambient>0.10 0.22 0.50 1</ambient><diffuse>0.10 0.22 0.50 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.2925 0 0 0.0000</pose>
+          <geometry><cylinder><radius>0.1125</radius><length>0.2550</length></cylinder></geometry>
+          <material><ambient>0.92 0.92 0.95 1</ambient><diffuse>0.92 0.92 0.95 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="junta1">
+          <pose>0.0000 0.0000 0.4500 0 0 0.0000</pose>
+          <geometry><cylinder><radius>0.0750</radius><length>0.0600</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="eslabon1">
+          <pose>-0.1196 -0.1190 0.4800 0 0 3.9243</pose>
+          <geometry><box><size>0.4125 0.1275 0.0900</size></box></geometry>
+          <material><ambient>0.92 0.92 0.95 1</ambient><diffuse>0.92 0.92 0.95 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="junta2">
+          <pose>-0.2393 -0.2380 0.4950 0 0 0.0000</pose>
+          <geometry><cylinder><radius>0.0630</radius><length>0.0750</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="eslabon2">
+          <pose>-0.2946 -0.1190 0.4800 0 0 2.0062</pose>
+          <geometry><box><size>0.3225 0.1050 0.0750</size></box></geometry>
+          <material><ambient>0.92 0.92 0.95 1</ambient><diffuse>0.92 0.92 0.95 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="eje_z">
+          <pose>-0.3500 0.0000 0.3225 0 0 0.0000</pose>
+          <geometry><cylinder><radius>0.0210</radius><length>0.2400</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="pinza">
+          <pose>-0.3500 0.0000 0.1875 0 0 0.0000</pose>
+          <geometry><box><size>0.0600 0.0750 0.0375</size></box></geometry>
+          <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_union">
+      <pose>0.1475 0.0368 0.0410 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.30 0.52 0.88 1</ambient><diffuse>0.30 0.52 0.88 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.17 0.29 0.48 1</ambient><diffuse>0.17 0.29 0.48 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.17 0.29 0.48 1</ambient><diffuse>0.17 0.29 0.48 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01431</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.38 0.65 1.00 1</ambient><diffuse>0.38 0.65 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_union2">
+      <pose>0.2700 0.5000 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.30 0.52 0.88 1</ambient><diffuse>0.30 0.52 0.88 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.17 0.29 0.48 1</ambient><diffuse>0.17 0.29 0.48 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.17 0.29 0.48 1</ambient><diffuse>0.17 0.29 0.48 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01431</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.38 0.65 1.00 1</ambient><diffuse>0.38 0.65 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_codo">
+      <pose>0.1037 0.1112 0.0410 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="nudo">
+          <pose>0.0000 0.0000 0.0067 0 0 0</pose>
+          <geometry><sphere><radius>0.01377</radius></sphere></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_abajo">
+          <pose>0.0000 0.0000 -0.0099 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02525</length></cylinder></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_abajo">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.52 0.30 0.06 1</ambient><diffuse>0.52 0.30 0.06 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_abajo">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_lat0">
+          <pose>0.0184 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02600</length></cylinder></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_lat0">
+          <pose>0.0274 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.52 0.30 0.06 1</ambient><diffuse>0.52 0.30 0.06 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_lat0">
+          <pose>0.0319 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_codo2">
+      <pose>0.1100 0.5000 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="nudo">
+          <pose>0.0000 0.0000 0.0067 0 0 0</pose>
+          <geometry><sphere><radius>0.01377</radius></sphere></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_abajo">
+          <pose>0.0000 0.0000 -0.0099 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02525</length></cylinder></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_abajo">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.52 0.30 0.06 1</ambient><diffuse>0.52 0.30 0.06 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_abajo">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_lat0">
+          <pose>0.0184 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02600</length></cylinder></geometry>
+          <material><ambient>0.95 0.55 0.10 1</ambient><diffuse>0.95 0.55 0.10 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_lat0">
+          <pose>0.0274 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.52 0.30 0.06 1</ambient><diffuse>0.52 0.30 0.06 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_lat0">
+          <pose>0.0319 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tee">
+      <pose>0.0264 0.1497 0.0410 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="nudo">
+          <pose>0.0000 0.0000 0.0067 0 0 0</pose>
+          <geometry><sphere><radius>0.01377</radius></sphere></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_abajo">
+          <pose>0.0000 0.0000 -0.0099 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02525</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_abajo">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_abajo">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_arriba">
+          <pose>0.0000 0.0000 0.0146 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.01575</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_arriba">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_arriba">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_lat0">
+          <pose>0.0184 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02600</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_lat0">
+          <pose>0.0274 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_lat0">
+          <pose>0.0319 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tee2">
+      <pose>-0.0500 0.5000 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia><ixx>4.286e-06</ixx><iyy>4.286e-06</iyy><izz>1.822e-06</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.0135</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="nudo">
+          <pose>0.0000 0.0000 0.0067 0 0 0</pose>
+          <geometry><sphere><radius>0.01377</radius></sphere></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_abajo">
+          <pose>0.0000 0.0000 -0.0099 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02525</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_abajo">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_abajo">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_arriba">
+          <pose>0.0000 0.0000 0.0146 0 0 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.01575</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_arriba">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_arriba">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="rama_lat0">
+          <pose>0.0184 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01350</radius><length>0.02600</length></cylinder></geometry>
+          <material><ambient>0.20 0.70 0.30 1</ambient><diffuse>0.20 0.70 0.30 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar_lat0">
+          <pose>0.0274 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.01512</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.11 0.39 0.17 1</ambient><diffuse>0.11 0.39 0.17 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca_lat0">
+          <pose>0.0319 0.0000 0.0067 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.00837</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tubo1">
+      <pose>-0.0594 0.1399 0.0410 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia><ixx>2.957e-06</ixx><iyy>2.957e-06</iyy><izz>8.507e-07</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.01065</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01065</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.85 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01129</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>1.00 1.00 1.00 1</ambient><diffuse>1.00 1.00 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tubo2">
+      <pose>-0.2100 0.4680 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia><ixx>2.957e-06</ixx><iyy>2.957e-06</iyy><izz>8.507e-07</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.01065</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01065</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.85 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01129</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>1.00 1.00 1.00 1</ambient><diffuse>1.00 1.00 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tubo3">
+      <pose>-0.2100 0.5000 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia><ixx>2.957e-06</ixx><iyy>2.957e-06</iyy><izz>8.507e-07</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.01065</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01065</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.85 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01129</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>1.00 1.00 1.00 1</ambient><diffuse>1.00 1.00 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pieza_tubo4">
+      <pose>-0.2100 0.5320 0.0270 0 0 0</pose>
+      <link name="cuerpo">
+        <!-- Fisica real. El centro de masa va bajo (lastre en la base) para que la pieza no se tumbe con cualquier roce;
+             si algo la saca de su sitio, escena_gz la vigila (poses reales de Gazebo) y la recoloca. -->
+        <velocity_decay><linear>0.05</linear><angular>0.3</angular></velocity_decay>
+        <inertial>
+          <pose>0 0 -0.0158 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia><ixx>2.957e-06</ixx><iyy>2.957e-06</iyy><izz>8.507e-07</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.01065</radius><length>0.045</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+        </collision>
+        <visual name="cuerpo">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01065</radius><length>0.04500</length></cylinder></geometry>
+          <material><ambient>0.82 0.82 0.85 1</ambient><diffuse>0.82 0.82 0.85 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar0">
+          <pose>0.0000 0.0000 0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="collar1">
+          <pose>0.0000 0.0000 -0.0185 0 0 0</pose>
+          <geometry><cylinder><radius>0.01193</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>0.45 0.45 0.47 1</ambient><diffuse>0.45 0.45 0.47 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="banda">
+          <pose>0.0000 0.0000 0.0000 0 0 0</pose>
+          <geometry><cylinder><radius>0.01129</radius><length>0.00800</length></cylinder></geometry>
+          <material><ambient>1.00 1.00 1.00 1</ambient><diffuse>1.00 1.00 1.00 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca0">
+          <pose>0.0000 0.0000 0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+        <visual name="boca1">
+          <pose>0.0000 0.0000 -0.0230 0 0 0</pose>
+          <geometry><cylinder><radius>0.00660</radius><length>0.00100</length></cylinder></geometry>
+          <material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.25 0.25 0.25 1</specular></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

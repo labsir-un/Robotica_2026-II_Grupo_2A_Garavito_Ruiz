@@ -1,0 +1,40 @@
+# Escena de Gazebo de la estacion 2 (mesa, cunas, piezas y nido del Epson).
+# Las posiciones de los puestos son las de pincher_p2/config/estacion2.yaml (un test las compara).
+# Coordenadas: marco world = centro de la base del Pincher, z = 0 en la cara superior de la mesa.
+mundo: pincher_world
+
+puestos:                 # radio [m], azimut [grados], z de la superficie de apoyo [m]
+  entrada_union: {radio: 0.125, azimut: 20.0,  z: 0.018}
+  entrada_codo:  {radio: 0.125, azimut: 50.0,  z: 0.018}
+  entrada_tee:   {radio: 0.125, azimut: 80.0,  z: 0.018}
+  entrada_tubo:  {radio: 0.125, azimut: 110.0, z: 0.018}
+  transferencia: {radio: 0.125, azimut: -70.0, z: 0.018}
+cuna_m: 0.050            # lado de cada cuna cuadrada
+
+# Piezas: cuerpos rigidos con colision cilindrica vertical (no dependen de la orientacion de los dedos).
+# La forma de codo y tee se distingue con apendices solo visuales.
+piezas:
+  union: {modelos: [pieza_union], radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.75, 0.75, 0.78], forma: recta}
+  codo:  {modelos: [pieza_codo],  radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.95, 0.55, 0.10], forma: codo}
+  tee:   {modelos: [pieza_tee],   radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.20, 0.70, 0.30], forma: tee}
+  tubo:  {modelos: [pieza_tubo1, pieza_tubo2, pieza_tubo3], radio: 0.01065, alto: 0.060, masa: 0.015,
+          color: [0.20, 0.40, 0.90], forma: recta}
+
+reserva_tubos: [[-0.150, 0.170], [-0.150, 0.225]]       # x, y de la bandeja de tubos de repuesto
+bandeja_reserva: {centro: [-0.150, 0.1975], tam: [0.060, 0.130]}
+almacen: [[0.55, 0.30], [0.55, 0.25], [0.55, 0.20]]     # donde esperan las piezas que el lote no usa
+nido_epson:                                             # tablero donde el Epson deja las piezas recibidas
+  centro: [0.100, -0.300]
+  tam: [0.200, 0.070]
+  ranuras: [[0.050, -0.300], [0.100, -0.300], [0.150, -0.300]]
+cesto_rechazo: {centro: [-0.220, -0.150], tam: [0.120, 0.090, 0.040], pared: 0.005}
+
+inventario_inicial: {union: 1, codo: 1, tee: 1, tubo: 3}
+
+agarre:
+  marco_tcp: gripper_bar
+  radio_xy_m: 0.030            # distancia horizontal TCP-pieza para poder sujetarla
+  altura_max_m: 0.070          # altura maxima del TCP sobre la cuna
+  gripper_cerrado_bajo_rad: 0.30   # un comando de pinza menor que esto es "cerrar"
+  espera_cierre_s: 0.5         # los dedos tardan en cerrar antes de soldar la pieza
+  liberar_m: 0.080             # la cuna se rellena cuando el TCP se aleja esta distancia

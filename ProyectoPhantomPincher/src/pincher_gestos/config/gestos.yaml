@@ -1,0 +1,20 @@
+# Gestos -> órdenes de la estación 2 (se publican en /linea/orden, igual que `ros2 run pincher_p2 orden`).
+# Patrón = cinco 0/1 en el orden pulgar, índice, medio, anular, meñique. El patrón gana al conteo.
+# retencion_s: segundos que hay que mantener el gesto antes de que se envíe.
+reglas:
+  por_patron:
+    "10000":                       # solo el pulgar (pulgar arriba): rearmar y volver a HOME
+      cmd: RESET
+      condicion_segura: true       # el operador confirma con este gesto que la celda está despejada
+      luego_home: true
+      retencion_s: 3.0
+  por_conteo:
+    5: {cmd: STOP, retencion_s: 0.4}                  # palma abierta: parada inmediata
+    1: {cmd: HOME, retencion_s: 1.2}
+    2: {cmd: START, receta: E1, retencion_s: 1.5}
+    3: {cmd: START, receta: E2, retencion_s: 1.5}
+    4: {cmd: FIN, retencion_s: 1.2}                   # termina el kit en curso y deja el brazo en HOME
+    0: {cmd: START, receta: E1, ciclo: true, retencion_s: 5.0}   # puño cerrado 5 s: ciclo infinito de E1 (hasta FIN o STOP)
+
+enfriamiento_s: 2.0      # mínimo entre dos órdenes (STOP no espera)
+tolerancia_s: 0.25       # un parpadeo del detector menor a esto no reinicia la retención

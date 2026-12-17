@@ -1,0 +1,69 @@
+# Escena de Gazebo de la estacion 2 (mesa, cunas de entrada, piezas, Epson y su nido).
+# La etapa previa (clasificacion) es una caja negra: solo entrega piezas ya separadas en las bandejas de entrada.
+# Las posiciones de los puestos son las de pincher_p2/config/estacion2.yaml (un test las compara).
+# Coordenadas: marco world = centro de la base del Pincher, z = 0 en la cara superior de la mesa.
+mundo: pincher_world
+
+puestos:                 # radio [m], azimut [grados], z de la superficie de apoyo [m]
+  entrada_union: {radio: 0.152, azimut: 14.0,  z: 0.018}
+  entrada_codo:  {radio: 0.152, azimut: 47.0,  z: 0.018}
+  entrada_tee:   {radio: 0.152, azimut: 80.0,  z: 0.018}
+  entrada_tubo:  {radio: 0.152, azimut: 113.0, z: 0.018}
+  entrega_1:     {radio: 0.150, azimut: -20.0,  z: 0.018}     # placas de entrega al Epson, una por tipo: union, codo, tee, tubo
+  entrega_2:     {radio: 0.150, azimut: -51.5,  z: 0.018}
+  entrega_3:     {radio: 0.150, azimut: -83.0,  z: 0.018}
+  entrega_4:     {radio: 0.150, azimut: -114.5, z: 0.018}
+cuna_m: 0.050            # lado de cada cuna de entrada del Pincher
+placa_m: 0.060           # lado de cada placa de entrega (mas grandes que la cuna; con 70 mm las vecinas se tocaban en las esquinas)
+
+# Piezas: cuerpos rigidos con colision cilindrica vertical (no dependen de la orientacion de los dedos).
+# La forma de codo y tee se distingue con apendices solo visuales.
+piezas:
+  union: {modelos: [pieza_union, pieza_union2], radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.30, 0.52, 0.88], forma: recta}
+  codo:  {modelos: [pieza_codo, pieza_codo2],  radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.95, 0.55, 0.10], forma: codo}
+  tee:   {modelos: [pieza_tee, pieza_tee2],   radio: 0.0135,  alto: 0.045, masa: 0.02, color: [0.20, 0.70, 0.30], forma: tee}
+  tubo:  {modelos: [pieza_tubo1, pieza_tubo2, pieza_tubo3, pieza_tubo4], radio: 0.01065, alto: 0.045, masa: 0.015,
+          color: [0.82, 0.82, 0.85], forma: recta}
+
+
+# ENTRADA (lo que llega de la etapa previa, ya separado por tipo): una bandeja por tipo detras de cada cuna.
+# Cuando la cuna queda vacia y el brazo se aleja, la pieza siguiente pasa de la bandeja a la cuna.
+entrada:
+  bandejas:              # fila recta de bandejas (la linea que alimenta al Pincher), lejos de el: centro x, y (m) y giro
+    union: {x: 0.270,  y: 0.500, yaw_deg: 90.0}
+    codo:  {x: 0.110,  y: 0.500, yaw_deg: 90.0}
+    tee:   {x: -0.050, y: 0.500, yaw_deg: 90.0}
+    tubo:  {x: -0.210, y: 0.500, yaw_deg: 90.0}
+  paso_ranura_m: 0.032
+  ancho_bandeja_m: 0.045
+  reposicion:            # almacen oculto bajo la mesa (el ABB las "teletransporta"): de aqui llegan las nuevas y aqui vuelven las entregadas
+    z_m: -0.600          # superficie del almacen (piso invisible, solo colision)
+    centro: [0.125, 0.0]
+    tam: [0.500, 0.500]
+    ranuras: [[0.050, -0.160], [0.200, -0.160], [0.050, -0.080], [0.200, -0.080], [0.050, 0.000],
+              [0.200, 0.000], [0.050, 0.080], [0.200, 0.080], [0.050, 0.160], [0.200, 0.160]]
+  espera_reposicion_s: 0.9     # entre una pieza y la siguiente que llega a su bandeja
+  retiro_nido_s: 4.0           # tras KIT_LISTO el Epson se lleva las piezas del nido y se reponen en la entrada
+  caida_m: 0.015               # las piezas se sueltan a esta altura sobre su sitio y caen
+epson: {x: 0.400, y: -0.500, escala: 1.5}                # Epson Junior T3-401S dibujado a escala 1,5 (alcance 400 mm x 1,5); su brazo apunta al nido
+nido_epson:                                             # placa grande donde el Epson deja las piezas recibidas
+  centro: [0.050, -0.500]
+  tam: [0.360, 0.160]
+  ranuras: [[-0.100, -0.465], [-0.025, -0.465], [0.050, -0.465], [0.125, -0.465], [0.200, -0.465],
+            [-0.100, -0.535], [-0.025, -0.535], [0.050, -0.535], [0.125, -0.535], [0.200, -0.535]]
+
+inventario_inicial: {union: 2, codo: 2, tee: 2, tubo: 4}
+
+agarre:
+  marco_tcp: gripper_bar
+  radio_xy_m: 0.030            # distancia horizontal TCP-pieza para poder sujetarla
+  altura_max_m: 0.070          # altura maxima del TCP sobre la cuna
+  gripper_cerrado_bajo_rad: 0.30   # un comando de pinza menor que esto es "cerrar"
+  espera_cierre_s: 0.5         # los dedos tardan en cerrar antes de soldar la pieza
+  liberar_m: 0.080             # la cuna se rellena cuando el TCP se aleja esta distancia
+
+vigilancia:               # piezas con fisica real: si algo las empuja o las tumba, se recolocan
+  reposo_s: 2.5           # tiempo fuera de su sitio (sin que el brazo las toque) antes de recolocarlas
+  tolerancia_xy_m: 0.025
+  inclinacion_max_deg: 35.0
+  brazo_cerca_m: 0.060    # si el TCP esta a menos de esto, el brazo la esta manipulando: no se toca

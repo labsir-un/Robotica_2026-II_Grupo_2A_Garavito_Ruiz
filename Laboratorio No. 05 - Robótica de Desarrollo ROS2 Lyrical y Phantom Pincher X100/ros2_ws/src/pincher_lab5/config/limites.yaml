@@ -1,0 +1,16 @@
+# Límites seguros del Pincher No. 2 (software).
+# VALORES INICIALES CONSERVADORES: reemplazar por los medidos en la Actividad 6
+# (tabla de límites del README) antes de usar el robot real.
+# Convención: la del URDF (la misma de /pincher/command).
+articulaciones:
+  waist:    {inferior_deg: -120.0, superior_deg: 120.0, vel_max_rad_s: 1.0}
+  shoulder: {inferior_deg: -100.0, superior_deg: 100.0, vel_max_rad_s: 0.8}
+  elbow:    {inferior_deg: -100.0, superior_deg: 100.0, vel_max_rad_s: 0.8}
+  wrist:    {inferior_deg: -100.0, superior_deg: 100.0, vel_max_rad_s: 1.0}
+  gripper:  {inferior_deg: -60.0,  superior_deg: 60.0,  vel_max_rad_s: 1.0}
+# Altura mínima (m) que deben conservar codo, muñeca y TCP respecto a la base
+z_min_m: 0.015
+# Pose segura de inicio y fin: [waist, shoulder, elbow, wrist, gripper] en grados.
+# Es q = 0 del URDF (forma de L). El HOME del controlador (servos centrados) deja el brazo vertical;
+# ver README, seccion 3.4.
+pose_segura_deg: [0.0, 0.0, 0.0, 0.0, 0.0]

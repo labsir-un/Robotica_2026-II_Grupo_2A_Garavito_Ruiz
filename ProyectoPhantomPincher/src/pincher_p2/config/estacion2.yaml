@@ -1,0 +1,67 @@
+# Celda de la estación 2. VALORES NOMINALES: medir y calibrar en el laboratorio.
+# Marco world = centro de la base del Pincher (z = 0 en la mesa donde apoya la base).
+# Puestos en coordenadas cilíndricas alrededor del eje 1:
+#   radio [m], azimut [grados, + hacia la izquierda], z [m, altura de la SUPERFICIE DE APOYO],
+#   phi [grados: 180 = pinza hacia abajo, 90 = horizontal], altura_aprox [m, sobre el agarre]
+# El TCP es el origen del marco gripper_bar. Con la herramienta hacia abajo el centro de la
+# muñeca queda 0,119 m sobre el TCP; con el límite de muñeca de +-100 grados el TCP solo
+# puede subir ~0,08 m sobre la mesa con radio 0,125 m. Por eso la aproximación es de 30 mm.
+puestos:
+  # Las cuatro entradas (izquierda) y las cuatro placas de entrega (derecha y atras) quedan cada grupo sobre un arco, bien
+  # separadas (>= 80 mm entre centros) para que la pinza abierta no roce a la pieza vecina. La cintura llega a +-120 grados
+  # y el brazo a ~0,15 m con la pinza hacia abajo: por eso la ultima placa queda en -114,5 y no mas atras.
+  # altura_aprox: la aproximacion queda con el TCP ~70 mm sobre la mesa, por encima de la pieza mas alta (63 mm con su cuna),
+  # para entrar por XY y bajar solo en Z.
+  entrada_union:  {radio: 0.152, azimut: 14.0,  z: 0.018, phi: 180.0, altura_aprox: 0.030}
+  entrada_codo:   {radio: 0.152, azimut: 47.0,  z: 0.018, phi: 180.0, altura_aprox: 0.022}
+  entrada_tee:    {radio: 0.152, azimut: 80.0,  z: 0.018, phi: 180.0, altura_aprox: 0.022}
+  entrada_tubo:   {radio: 0.152, azimut: 113.0, z: 0.018, phi: 180.0, altura_aprox: 0.030}
+  # Cuatro placas de entrega al Epson, una por TIPO de pieza (ver 'puesto_entrega' en piezas): union, codo, tee y tubo
+  entrega_1:      {radio: 0.150, azimut: -20.0,  z: 0.018, phi: 180.0, altura_aprox: 0.024}   # union
+  entrega_2:      {radio: 0.150, azimut: -51.5,  z: 0.018, phi: 180.0, altura_aprox: 0.024}   # codo
+  entrega_3:      {radio: 0.150, azimut: -83.0,  z: 0.018, phi: 180.0, altura_aprox: 0.024}   # tee
+  entrega_4:      {radio: 0.150, azimut: -114.5, z: 0.018, phi: 180.0, altura_aprox: 0.024}   # tubo (detras-derecha)
+  # Opcional: entrega con el tubo PARADO (giro de 90 grados con la muñeca)
+  transferencia_vertical: {radio: 0.200, azimut: -45.0, z: 0.018, phi: 90.0, altura_aprox: 0.030, modo: vertical}
+
+entrega_por_receta:     # RESPALDO: solo se usa si una pieza no define puesto_entrega (hoy las cuatro lo definen)
+  C0: entrega_1
+  E1: entrega_1
+  E2: entrega_2
+  E3: entrega_3
+
+poses_articulares:      # rad: [waist, shoulder, elbow, wrist]
+  home:   [0.0, 0.0, 0.0, 0.0]            # la misma pose que el servicio /pincher/home
+  espera: [-0.35, 0.0, 0.0, 0.0]          # recta y alta, fuera de las placas de entrega
+
+piezas:     # MEDIR con calibrador. ancho: lo que abrazan los dedos; altura_agarre: TCP sobre el apoyo
+  union: {ancho_agarre_m: 0.0270, altura_agarre_m: 0.022, puesto_entrada: entrada_union, puesto_entrega: entrega_1}
+  codo:  {ancho_agarre_m: 0.0270, altura_agarre_m: 0.030, puesto_entrada: entrada_codo,  puesto_entrega: entrega_2}
+  tee:   {ancho_agarre_m: 0.0270, altura_agarre_m: 0.030, puesto_entrada: entrada_tee,   puesto_entrega: entrega_3}
+  tubo:  {ancho_agarre_m: 0.0213, altura_agarre_m: 0.022, puesto_entrada: entrada_tubo,  puesto_entrega: entrega_4, largo_m: 0.045}
+  # para entregar el tubo parado cambiar en 'tubo':  puesto_entrega: transferencia_vertical
+
+pinza:                  # articulación 'gripper' en radianes; MAYOR valor = MÁS ABIERTA
+  # Cada dedo está en  -0,0265 - 0,008 * gripper  (m) respecto al eje de la pinza.
+  # Verificar el sentido y el desfase con el robot (ver README, sección Calibración).
+  abierta_rad: 1.20
+  desfase_dedo_m: 0.0100     # espesor del dedo hasta el origen de su articulación (nominal)
+  apriete_rad: 0.15          # cuánto "cierra de más" para sujetar
+  umbral_pieza_rad: 0.05
+
+recetas:                # orden de entrega al Epson (accesorio primero)
+  C0: []                # se arma con el inventario del lote
+  E1: [union, tubo, tubo]
+  E2: [codo, tubo, tubo]
+  E3: [tee, tubo, tubo]       # añadir un tercer tubo si el útil lo permite
+
+seguridad:
+  z_minima: 0.030             # ninguna articulación ni el TCP por debajo (m)
+  reintentos_pick: 1
+  trozo_s: 0.5           # tramo máximo por orden de movimiento (latencia de STOP)
+  timeout_epson_s: 60.0
+  timeout_lote_s: 60.0        # modo ciclo: espera máxima de un lote nuevo
+  tolerancia_q_rad: 0.06      # verificación con joint_states
+  tolerancia_asentada_rad: 0.15   # error aceptado si el brazo ya está quieto
+  espera_asentamiento_s: 4.0
+  velocidad_servo: 0          # registro Profile Velocity; 0 = no enviarlo (ver README)
