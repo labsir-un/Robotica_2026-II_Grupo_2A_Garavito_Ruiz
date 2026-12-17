@@ -662,9 +662,9 @@ Estas pruebas usan el simulador interno. Las de `pincher_gazebo` (`cd ros2_ws/sr
 
 ## 10. Video
 
-Introducción de LabSIR: [introducción](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing).
+**Video del laboratorio:** https://youtu.be/MXu-8qQzoM8
 
-**Video del laboratorio:** <!-- ENLACE_YOUTUBE -->
+[![Video de la práctica](https://img.youtube.com/vi/MXu-8qQzoM8/hqdefault.jpg)](https://youtu.be/MXu-8qQzoM8)
 
 ## 11. Conclusiones individuales
 
