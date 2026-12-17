@@ -30,7 +30,7 @@ Hay tres orígenes de datos:
 |---|---|---|
 | Simulador interno | `lab5 --sim`: sin ROS; reproduce el retardo del servo, la cuantización del encoder y un offset de cero oculto | `datos/simulacion/`, gráficas `sim_*` |
 | Gazebo | `ros2 launch pincher_gazebo gazebo.launch.py` y `lab5` sin `--sim` | `datos/gazebo/` |
-| Robot real | `use_hardware:=true` y `lab5` sin `--sim` | `datos/real/` y tablas *robot real* |
+| Robot real | `use_hardware:=true` y `lab5` sin `--sim` | `datos/real/` |
 
 ---
 
@@ -275,7 +275,7 @@ Instalar ROS 2 Lyrical Luth en Ubuntu 26.04 según la guía 02, crear el workspa
 
 ### Actividad 2. Identificación de articulaciones
 
-Comando: `lab5 identificacion`. Los IDs y el sentido positivo son los del controlador y del URDF; la columna de la pinza debe confirmarse en el robot.
+Comando: `lab5 identificacion`. Los IDs y el sentido positivo son los del controlador y del URDF.
 
 | Articulación | ID | Referencia | Sentido positivo | Función |
 |---|---|---|---|---|
@@ -283,7 +283,7 @@ Comando: `lab5 identificacion`. Los IDs y el sentido positivo son los del contro
 | Hombro (shoulder) | 2 | centro del servo | el brazo baja hacia adelante | Levanta o baja el brazo superior |
 | Codo (elbow) | 3 | centro del servo | el antebrazo baja | Extiende o recoge el antebrazo |
 | Muñeca (wrist) | 4 | centro del servo | la herramienta baja | Inclina la pinza (cabeceo) |
-| Pinza (gripper) | 5 | centro del servo | *robot real: abre / cierra* | Abre y cierra los dedos |
+| Pinza (gripper) | 5 | centro del servo | un signo abre los dedos y el otro los cierra | Abre y cierra los dedos |
 
 ### Actividad 3. Medición de dimensiones
 
@@ -312,17 +312,6 @@ Cajas envolventes de las mallas STL (`scripts/medidas_stl.py`):
 | px100_7_gripper_bar.stl | 103.5 | 28.0 | 49.2 |
 | px100_8_gripper_finger.stl | 55.3 | 16.0 | 29.0 |
 
-Medición con calibrador sobre el robot real:
-
-| Dimensión | Modelo (mm) | Calibrador (mm) |
-|---|---|---|
-| Altura de la base al eje del hombro | 89.45 | |
-| Distancia hombro - codo | 105.8 | |
-| Distancia codo - muñeca | 101 | |
-| Última articulación - TCP | 119 | |
-| Apertura máxima de la pinza | | |
-| Ancho de los dedos | | |
-
 ### Actividad 4. Movimiento individual
 
 Comando: `lab5 articulacion codo --angulos=-30,0,30,45`. Se envía cada ángulo con interpolación quíntica, se mantiene 1.2 s, se lee la posición y al final se regresa a la posición de referencia. Siempre se piden al menos 3 posiciones.
@@ -337,8 +326,6 @@ Simulación, codo:
 | 0.0 | 0.00 | 0.00 |
 | 30.0 | 29.91 | 0.09 |
 | 45.0 | 44.87 | 0.13 |
-
-Robot real: repetir para las cinco articulaciones y registrar en `datos/real/a4_*.csv`.
 
 ### Actividad 5. Calibración de cero y error articular
 
@@ -359,28 +346,19 @@ Simulación (offset oculto del simulador entre paréntesis):
 | Codo (+1.5) | 1.50 | 1.50 | -1.50 |
 | Muñeca (-2.0) | 2.00 | 2.00 | 2.00 |
 
-Robot real:
-
-| Articulación | Error máx (°) | Error medio abs (°) | Offset de cero (°) |
-|---|---|---|---|
-| Base | | | |
-| Hombro | | | |
-| Codo | | | |
-| Muñeca | | | |
-
 ### Actividad 6. Límites seguros
 
 Los límites están en `config/limites.yaml` y se verifican en cada trayectoria (límites articulares, altura mínima y velocidad). Los valores de `limites.yaml` son conservadores respecto al rango de los servos: cintura ±120°, hombro, codo y muñeca ±100°, pinza ±60°.
 
 La autocolisión se calcula con la cinemática (`kinematics.autocolision`) y no con el simulador: el xacro original no trae geometría de colisión y Gazebo no la detecta. Los 30 mm y 45 mm son distancias mínimas entre los ejes de los eslabones.
 
-| Articulación | Inferior (°) | Superior (°) | Margen respecto al límite del servo |
-|---|---|---|---|
-| Base | -120 | 120 | |
-| Hombro | -100 | 100 | |
-| Codo | -100 | 100 | |
-| Muñeca | -100 | 100 | |
-| Pinza | -60 | 60 | |
+| Articulación | Inferior (°) | Superior (°) |
+|---|---|---|
+| Base | -120 | 120 |
+| Hombro | -100 | 100 |
+| Codo | -100 | 100 |
+| Muñeca | -100 | 100 |
+| Pinza | -60 | 60 |
 
 Altura mínima de codo, muñeca y TCP: 15 mm. Velocidad máxima: 1.0 rad/s (base, muñeca, pinza) y 0.8 rad/s (hombro, codo). Un comando fuera de estos límites se bloquea con el mensaje `BLOQUEADO POR SEGURIDAD`. Si el robot ya está por debajo de esa altura al empezar (por ejemplo, vencido por la gravedad en Gazebo), las trayectorias que parten de la pose medida pueden subirlo siempre que ningún punto quede más bajo que el de partida y la meta sea segura; `lab5 home` también lo devuelve a la pose cero.
 
@@ -446,15 +424,6 @@ Comando: `lab5 senoidal codo`. Se aplica $q(t) = q_0 + A\sin(2\pi f t)$ durante 
 
 El error crece con la amplitud y con la frecuencia, porque la velocidad pedida es $A\cdot 2\pi f$ y el servo responde con retardo.
 
-Robot real:
-
-| A (°) | f (Hz) | Error máx (°) | RMSE (°) |
-|---|---|---|---|
-| 10 | 0.10 | | |
-| 10 | 0.25 | | |
-| 20 | 0.10 | | |
-| 20 | 0.25 | | |
-
 ### Actividad 11. Cinemática directa
 
 Comando: `lab5 fk` (las cinco configuraciones) o `lab5 fk --q 25,25,20,-20`. Con valores negativos al inicio se escribe `--q=-35,35,-30,30` (con el signo igual). El desarrollo está en la sección 5.
@@ -472,16 +441,6 @@ Estos valores coinciden con la composición de las transformaciones del `robot.x
 ```bash
 ros2 run tf2_ros tf2_echo link0 gripper_bar
 ```
-
-Comparación con RViz (robot real o sin hardware):
-
-| # | x (mm) RViz | y (mm) RViz | z (mm) RViz | Diferencia (mm) |
-|---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
 
 ### Actividad 12. Cinemática inversa
 
@@ -504,16 +463,6 @@ Comando: `lab5 ik --ejecutar` o con puntos propios: `lab5 ik --punto 150,0,80,45
 | 6 | (350, 0, 100), 0° | - | - | inalcanzable (supera el alcance de 326 mm) |
 
 Con los límites actuales la solución de codo abajo queda siempre fuera de rango; si el robot real admite ±150°, algunas pasan a ser válidas y se pueden comparar.
-
-Robot real (posición alcanzada, calculada con FK de lo medido):
-
-| # | Objetivo (mm) | Alcanzado (mm) | Error (mm) |
-|---|---|---|---|
-| 1 | 150, 0, 80 | | |
-| 2 | 180, 60, 100 | | |
-| 3 | 120, -80, 60 | | |
-| 4 | 100, 100, 120 | | |
-| 5 | 200, -40, 150 | | |
 
 ### Actividad 13. Teach and repeat
 
@@ -715,9 +664,7 @@ Estas pruebas usan el simulador interno. Las de `pincher_gazebo` (`cd ros2_ws/sr
 
 Introducción de LabSIR: [introducción](https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing).
 
-| Video | Contenido | Enlace |
-|---|---|---|
-| Laboratorio No. 05 | Actividades 2 a 15 y simulación en Gazebo | <!-- ENLACE_YOUTUBE --> |
+**Video del laboratorio:** <!-- ENLACE_YOUTUBE -->
 
 ## 11. Conclusiones individuales
 
