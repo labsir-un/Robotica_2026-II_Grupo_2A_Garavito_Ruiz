@@ -664,7 +664,7 @@ Estas pruebas usan el simulador interno. Las de `pincher_gazebo` (`cd ros2_ws/sr
 
 **Video del laboratorio:** https://youtu.be/MXu-8qQzoM8
 
-[![Video de la práctica](https://img.youtube.com/vi/MXu-8qQzoM8/hqdefault.jpg)](https://youtu.be/MXu-8qQzoM8)
+[![Video de la práctica](https://img.youtube.com/vi/aUVDiVDWjX4/hqdefault.jpg)](https://youtu.be/aUVDiVDWjX4)
 
 ## 11. Conclusiones individuales
 
