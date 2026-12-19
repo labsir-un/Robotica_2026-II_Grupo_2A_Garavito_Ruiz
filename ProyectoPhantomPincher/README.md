@@ -13,10 +13,6 @@
 📹 **Video explicativo del proyecto:** https://youtu.be/ZNmkF-MvkKk
 [![Video de la práctica](https://img.youtube.com/vi/ZNmkF-MvkKk/hqdefault.jpg)](https://youtu.be/ZNmkF-MvkKk)
 
-(https://drive.google.com/file/d/1wSxw7m7n5hXOtkc8C0H0lLAxTx3BqQSe/view?usp=sharing))
-
-> Este documento es el **README principal y autocontenido** del proyecto: explica qué se hizo, con qué paquetes, cómo funciona cada nodo, cómo se simuló en Gazebo, cómo se usa, cómo se modifica y cómo se pasaría al robot real. Los recorridos línea por línea del código están en [`docs/CODIGO_LINEA_A_LINEA.md`](docs/CODIGO_LINEA_A_LINEA.md) y la guía de estudio del equipo en [`docs/GUIA_ESTUDIO.md`](docs/GUIA_ESTUDIO.md).
-
 ## Tabla de contenidos
 1. [Descripción general](#1-descripción-general)
 2. [Contexto: la línea y la estación 2](#2-contexto-la-línea-y-la-estación-2)
