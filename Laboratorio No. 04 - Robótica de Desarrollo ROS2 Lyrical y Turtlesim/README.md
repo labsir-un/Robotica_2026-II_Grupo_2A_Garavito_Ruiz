@@ -11,7 +11,7 @@
 
 📹 **Video explicativo:** 
 
-[![Video de la práctica](https://img.youtube.com/vi/GbGDf1CDEUI/hqdefault.jpg)](https://youtu.be/GbGDf1CDEUI)
+[![Video de la práctica](https://img.youtube.com/vi/RLO6nzahY8A/hqdefault.jpg)](https://youtu.be/RLO6nzahY8A)
 
 ## Tabla de contenidos
 1. [Descripción general](#1-descripción-general)
