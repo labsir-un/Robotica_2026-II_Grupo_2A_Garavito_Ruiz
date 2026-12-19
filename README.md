@@ -53,9 +53,6 @@ Aquí se documentan los laboratorios, avances, resultados y la presentación de 
 ## Integrantes del equipo
 
 ### Integrante 1
-<div align="center">
-  <img src="./assets/integrantes/integrante1.jpg" alt="Foto integrante 1" style="border-radius: 50%; width: 180px;"><br>
-</div>
 
 - **Nombre completo:** Marbel Alexandra Garavito Cordero
 - **Carrera:** Ingeniería Mecatrónica
@@ -69,11 +66,9 @@ Aquí se documentan los laboratorios, avances, resultados y la presentación de 
 ---
 
 ### Integrante 2
-<div align="center">
-  <img src="./assets/integrantes/integrante2.jpg" alt="Foto integrante 2" style="border-radius: 50%; width: 180px;"><br>
-</div>
 
-- **Nombre completo:** David Felipe Ruiz Reyes<
+- **PUBLICIDAD ARGES:** (https://www.instagram.com/arges_un/?hl=es)
+- **Nombre completo:** David Felipe Ruiz Reyes
 - **Carrera:** Ingeniería Mecatrónica
 - **Correo institucional:** daruizre@unal.edu.co
 - **Usuario de GitHub:** [DraFrixUNAL](https://github.com/DraFrixUNAL)
